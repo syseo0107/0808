@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AICE Basic 이론 교안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+
+/* Layout: a documentation column framed by hairline rails, with a full index on the left and a
+   quick-jump list on the right. Four parts follow the exam's four scoring areas; every section opens
+   with an everyday comparison and a diagram, then real numbers from the practice data.
+   Tokens follow the Mintlify design.md listed on ui-skills.com. */
+:root{
+  --bg:#fefdfb;--surface:#ffffff;--surface2:#faf8f5;--fill:#ebe9e6;
+  --fg:#121715;--fg2:#485450;--muted:#717d79;--line:#e8e6e2;
+  --accent:#0c8c5e;--accent-soft:#e6f3ed;--warn:#b45309;--warn-soft:#fbefe0;--code-bg:#faf8f5;
+  --shadow:0 1px 2px rgba(18,23,21,.04),0 10px 24px -14px rgba(18,23,21,.12);
+  --display:"Inter","Noto Sans KR",system-ui,sans-serif;
+  --body:"Inter","Noto Sans KR",system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono","IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a0b0f;--surface:#121715;--surface2:#161c1a;--fill:#262d2a;
+    --fg:#faf8f5;--fg2:#d9d7d4;--muted:#969e9b;--line:#252b2a;
+    --accent:#18e299;--accent-soft:#0f2a21;--warn:#f0a35e;--warn-soft:#33230f;--code-bg:#0f1413;
+    --shadow:0 0 0 rgba(0,0,0,0);color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a0b0f;--surface:#121715;--surface2:#161c1a;--fill:#262d2a;
+  --fg:#faf8f5;--fg2:#d9d7d4;--muted:#969e9b;--line:#252b2a;
+  --accent:#18e299;--accent-soft:#0f2a21;--warn:#f0a35e;--warn-soft:#33230f;--code-bg:#0f1413;
+  --shadow:0 0 0 rgba(0,0,0,0);color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16.5px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-synthesis:none;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+.wrap{max-width:880px;margin:0 auto;border-inline:1px solid var(--line);padding-inline:40px}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;font-weight:600;letter-spacing:-.02em}
+h1{font-size:clamp(30px,5.4vw,42px);line-height:1.2;letter-spacing:-.03em}
+h2{font-size:clamp(24px,4vw,30px);line-height:1.25;margin-top:10px}
+h3{font-size:21px;line-height:1.35;margin:64px 0 14px;padding-top:28px;border-top:1px solid var(--line)}
+h3 .q{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--accent);display:block;margin-bottom:6px;letter-spacing:.04em}
+p{margin:0 0 18px;text-wrap:pretty}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--accent);font-weight:500}
+header{padding:72px 0 36px}
+header .lead{font-size:18px;color:var(--fg2);margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:6px;margin-top:28px;background:var(--surface);box-shadow:var(--shadow)}
+.stats div{padding:14px 18px;border-left:1px solid var(--line);min-width:0}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-family:var(--mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stats span{font-size:13px;color:var(--muted)}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 0}
+.toc a{display:block;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:inherit;text-decoration:none;min-width:0;transition:border-color .18s cubic-bezier(.22,1,.36,1),box-shadow .18s cubic-bezier(.22,1,.36,1)}
+.toc a:hover,.toc a:focus-visible{border-color:var(--accent);box-shadow:var(--shadow);outline:none}
+.toc .n{font-family:var(--mono);font-size:11.5px;color:var(--accent);letter-spacing:.03em}
+.toc .t{font-size:16px;font-weight:600;display:block;margin-top:3px;letter-spacing:-.01em}
+.toc .s{font-size:13.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.55}
+section.part{padding-top:72px;margin-top:72px;border-top:1px solid var(--line);position:relative}
+section.part::before,section.part::after{content:"";position:absolute;top:-1px;width:40px;height:1px;background:var(--line)}
+section.part::before{left:-40px}section.part::after{right:-40px}
+.part-head{margin-bottom:30px}
+.part-head .eyebrow{display:block;margin-bottom:8px}
+.part-head .sub{color:var(--fg2);margin-top:10px;font-size:17px}
+.goals{background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin:0 0 30px}
+.goals strong{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--accent);margin-bottom:8px;font-weight:500}
+.goals ul{margin:0;padding-left:20px}
+.goals li{margin:4px 0}
+/* figures and diagrams share one frame */
+.fig,.dia{background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow);margin:24px 0 30px;overflow:hidden}
+.fig{padding:20px 20px 0}
+.fig svg,.dia svg{width:100%;height:auto;display:block;max-width:100%}
+.fig figcaption,.dia figcaption{font-size:14px;color:var(--fg2);line-height:1.65;padding:12px 20px;border-top:1px solid var(--line);background:var(--surface2)}
+.fig figcaption{margin:16px -20px 0}
+.fig .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.dia-t{padding:10px 20px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--muted)}
+.dia-b{padding:20px;display:grid;gap:16px}
+.flow{display:flex;flex-wrap:wrap;gap:10px 24px}
+.step{position:relative;flex:1 1 128px;min-width:0;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--surface2)}
+.step:not(:last-child)::after{content:"→";position:absolute;right:-19px;top:50%;transform:translateY(-50%);color:var(--muted);font-family:var(--mono);font-size:13px}
+.step .k{display:block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.03em}
+.step b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}
+.step span{display:block;font-size:13px;color:var(--fg2);line-height:1.5;margin-top:2px}
+.lane{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center}
+.lane+.lane{padding-top:16px;border-top:1px dashed var(--line)}
+.lane>b{font-size:13.5px;font-weight:600}
+.lane .step{flex-basis:92px;padding:8px 10px}
+.lane>b small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.arr{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;line-height:1.4}
+.arr::after{content:"→";display:block;font-size:16px}
+.panel{min-width:0}
+.pt{font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.pt code{font-size:12px}
+.mtw{overflow-x:auto}
+table.mt{border-collapse:collapse;font-family:var(--mono);font-size:12.5px;min-width:0;width:auto;font-variant-numeric:tabular-nums}
+table.mt th,table.mt td{padding:5px 10px;border:1px solid var(--line);text-align:right;white-space:nowrap}
+table.mt th{background:var(--surface2);color:var(--muted);font-weight:500;letter-spacing:0}
+table.mt .hl{background:var(--accent-soft);color:var(--fg)}
+table.mt .na{background:var(--warn-soft);color:var(--warn)}
+table.mt .ix{color:var(--muted);background:var(--surface2)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;background:var(--surface2);min-width:0}
+.card .k{display:block;font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.03em;margin-bottom:2px}
+.card>b{display:block;font-size:15px;font-weight:600}
+.card p{margin:4px 0 0;font-size:13.5px;color:var(--fg2);line-height:1.6}
+.card svg{margin-bottom:8px;border-radius:4px;background:var(--surface)}
+.bars{display:grid;gap:7px}
+.bar-row{display:grid;grid-template-columns:132px 1fr 52px;gap:10px;align-items:center;font-family:var(--mono);font-size:12.5px}
+.bar-row .tr{height:12px;background:var(--fill);border-radius:2px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.bar-row .tr i.w{background:var(--warn)}
+.bar-row span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg2)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;max-width:460px;font-size:13px}
+.cm .h{color:var(--muted);font-size:12px;display:grid;place-items:center;text-align:center;padding:4px 8px}
+.cm .c{border:1px solid var(--line);border-radius:6px;padding:12px;text-align:center}
+.cm .c b{display:block;font-family:var(--mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.cm .ok{background:var(--accent-soft)}
+.cm .no{background:var(--warn-soft)}
+.blocks{display:flex;flex-wrap:wrap;gap:3px}
+.blocks i{width:14px;height:14px;border-radius:2px;background:var(--accent-soft);border:1px solid var(--accent)}
+.blocks i.v{background:var(--warn-soft);border-color:var(--warn)}
+.blocks i.e{background:var(--fill);border-color:var(--line)}
+.split{display:flex;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--line);font-family:var(--mono);font-size:12.5px}
+.split div{display:grid;place-items:center;white-space:nowrap;overflow:hidden}
+.split .a{background:var(--accent-soft)}
+.split .b{background:var(--warn-soft)}
+/* the everyday comparison that opens a section */
+.plain{border-left:2px solid var(--accent);padding:2px 0 2px 18px;margin:20px 0 26px}
+.plain>b{display:block;font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:500;margin-bottom:4px;letter-spacing:.03em}
+.plain p{margin:0;color:var(--fg2)}
+.calc{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:18px 20px;margin:24px 0 28px;font-size:15.5px;box-shadow:var(--shadow)}
+.calc .tag{font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--warn);font-weight:500;display:block;margin-bottom:8px}
+.calc ol{margin:0;padding-left:20px}
+.calc li{margin:6px 0}
+.calc .res{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-weight:500}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.92em;background:var(--surface2);border:1px solid var(--line);padding:0 5px;border-radius:4px}
+.tbl{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:500;background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13.5px}
+.bad{color:var(--warn);font-weight:500}
+.good{color:var(--accent);font-weight:500}
+.note{display:flex;gap:14px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:22px 0 28px;font-size:15.5px}
+.note .ic{flex:0 0 auto;width:24px;height:24px;border-radius:999px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px;font-family:var(--mono);margin-top:2px}
+.note p{margin:0}
+.summary{margin:48px 0 0;padding:22px 24px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow)}
+.summary h4{margin:0 0 14px;font-size:17px}
+.summary ol{margin:0;padding-left:0;list-style:none;display:grid;gap:10px}
+.summary li{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start}
+.summary li b{font-family:var(--mono);color:var(--accent);font-weight:500;font-size:13px;padding-top:4px}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.terms div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.terms dt{font-weight:600;font-size:15.5px}
+.terms dd{margin:4px 0 0;font-size:14.5px;color:var(--fg2);line-height:1.6}
+details{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:0 18px;margin:10px 0}
+summary{cursor:pointer;padding:14px 0;font-weight:500;list-style:none;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";display:inline-block;width:22px;color:var(--accent);font-family:var(--mono)}
+details[open] summary::before{content:"-"}
+details .ans{padding:0 0 16px 22px;font-size:15.5px;color:var(--fg2)}
+details .ans p{margin:0 0 10px}
+code{font-family:var(--mono);font-size:.88em;background:var(--surface2);border:1px solid var(--line);padding:0 4px;border-radius:4px}
+footer{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+svg text{font-family:"Inter","Noto Sans KR",sans-serif}
+.code{margin:22px 0 28px;border:1px solid var(--line);border-radius:6px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.code .cap{display:flex;gap:10px;align-items:baseline;padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap;background:var(--surface2)}
+.code .cap b{font-family:var(--mono);color:var(--accent);font-weight:500}
+.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;background:var(--surface);color:var(--fg);tab-size:4}
+.code pre code{font-family:inherit;background:none;border:0;padding:0;font-size:inherit}
+.code pre.out{background:var(--code-bg);color:var(--fg2);font-size:12px}
+.code .out-cap{padding:8px 16px 0;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:var(--warn);font-weight:500;border-top:1px solid var(--line);background:var(--code-bg)}
+.code .why{padding:12px 16px 14px;font-size:14.5px;border-top:1px solid var(--line);line-height:1.7}
+.code .why p{margin:0 0 8px}
+.code .why p:last-child{margin:0}
+.code .why ul{margin:6px 0 0;padding-left:20px}
+.code .why li{margin:3px 0}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.check li{display:grid;grid-template-columns:22px 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-size:15.5px}
+.check li::before{content:"";width:14px;height:14px;border:1.5px solid var(--accent);border-radius:4px;margin-top:6px}
+@media (max-width:720px){
+  .wrap{border-inline:0;padding-inline:0}
+  section.part::before,section.part::after{display:none}
+  .toc,.terms{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stats div:nth-child(3){border-left:0}
+  .stats div:nth-child(n+3){border-top:1px solid var(--line)}
+  .pair,.trio,.lane{grid-template-columns:minmax(0,1fr)}
+  .arr::after{content:"↓"}
+  .bar-row{grid-template-columns:96px 1fr 46px}
+  body{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.toc a{transition:none}}
+
+/* map: a full index on the left, a quick-jump board on the right; a drawer below 1200px */
+h2,h3,section.part,header,.jump{scroll-margin-top:calc(16px + env(safe-area-inset-top,0px))}
+.shell{display:grid;grid-template-columns:minmax(0,880px);justify-content:center}
+.shell>.wrap{min-width:0;width:100%;margin:0}
+.side{display:none;font-size:13.5px;line-height:1.45}
+.side h5{font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.04em;color:var(--muted);margin:22px 0 8px}
+.side h5:first-of-type{margin-top:0}
+.side a{display:block;padding:5px 10px;color:var(--fg2);text-decoration:none;border-left:1px solid var(--line)}
+.side a:hover{color:var(--fg)}
+.side a.g{font-weight:600;color:var(--fg);border-left:0;padding:0;margin:16px 0 6px}
+.side a.g small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--accent);margin-bottom:1px}
+.side a.on{color:var(--accent);border-left-color:var(--accent);background:var(--accent-soft);font-weight:500}
+.side a.g.on{background:none}
+.grid14{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.side .grid14 a{display:grid;place-items:center;height:34px;padding:0;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);font-variant-numeric:tabular-nums;background:var(--surface)}
+.side .grid14 a.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.prog{height:3px;background:var(--fill);border-radius:2px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.prog-t{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.side .close{display:none}
+.mapbtn{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 14px var(--body);box-shadow:var(--shadow);cursor:pointer}
+@media (min-width:1200px){
+  .shell{grid-template-columns:236px minmax(0,880px) 200px}
+  .shell .wrap{margin:0;max-width:none}
+  .side{display:block;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow-y:auto;padding:76px 18px 40px;scrollbar-width:thin}
+  .side.right{padding-left:22px}
+  .side .only-drawer{display:none}
+  .mapbtn{display:none}
+}
+@media (max-width:1199px){
+  .shell.open .side.left{display:block;position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;font-size:15px;
+    padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
+  .shell.open .side a{padding-block:9px}
+  .shell.open .side a.g{padding:0}
+  .shell.open .side .grid14 a{height:44px}
+  .shell.open .side .close{display:block;margin-left:auto;height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:500 14px var(--body);cursor:pointer}
+}
+h4.sub{margin:34px 0 10px;font-size:16.5px}
+code{overflow-wrap:anywhere}
+.dia-t,.pt{overflow-wrap:anywhere}
+table.gl td:first-child{white-space:nowrap}
+table.gl td:first-child code{white-space:nowrap}
+@media (max-width:720px){table.gl td:first-child,table.gl td:first-child code{white-space:normal;word-break:break-all}}
+.chain{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:flex-start}
+.chain .panel{position:relative}
+.chain .panel:not(:last-child)::after{content:"→";position:absolute;right:-20px;top:50%;color:var(--muted);font-family:var(--mono)}
+
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;font-family:var(--mono);font-size:12.5px}
+.path b{font-weight:500;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg2)}
+.path b:last-child{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.path i{font-style:normal;color:var(--muted)}
+.path::before{content:"AIDU 메뉴";color:var(--muted);margin-right:4px;font-size:11.5px}
+</style>
+
+</head>
+<body>
+<div class="shell" id="shell">
+<nav class="side left" id="navL" aria-label="전체 지도"></nav>
+<div class="wrap">
+<header>
+  <span class="eyebrow">AICE Basic 실기 대비</span>
+  <h1 style="margin-top:12px">AICE Basic 이론 교안</h1>
+  <p class="lead">AICE Basic은 코드를 한 줄도 쓰지 않는 시험입니다. AIDU라는 도구에서 마우스로 메뉴를 고르고, 화면에 나온 표와 그래프를 읽어 답을 적습니다. 그래서 준비할 것은 두 가지입니다. <b>화면의 숫자가 무슨 뜻인지</b> 아는 것, 그리고 <b>그 숫자를 어느 메뉴에서 찾는지</b> 아는 것. 이 교안은 출제 영역 네 가지를 순서대로 따라가며, 단계마다 일상의 장면에 빗대어 뜻을 먼저 풀고, 그림으로 화면 읽는 법을 보여 준 뒤, 연습 데이터의 실제 수치로 확인합니다.</p>
+  <div class="stats" aria-label="시험 개요">
+    <div><b>15</b><span>문항</span></div><div><b>60</b><span>분</span></div><div><b>80</b><span>점 이상 합격</span></div><div><b>0</b><span>줄의 코드 · 노코딩</span></div>
+  </div>
+  <nav class="toc" aria-label="목차">
+    <a href="#map"><span class="n">시험 지도</span><span class="t">무엇을, 어디서, 어떻게 묻는가</span><span class="s">출제 범위 · AIDU 메뉴 · 문항 유형 · 연습 데이터</span></a>
+    <a href="#p1"><span class="n">1부 · 5문항 30점</span><span class="t">탐색적 데이터 분석</span><span class="s">기초정보분석 · 히트맵 · 박스차트 · 분포차트</span></a>
+    <a href="#p2"><span class="n">2부 · 5문항 30점</span><span class="t">데이터 전처리</span><span class="s">결측치 · 이상치 · 인코딩 · 정규화</span></a>
+    <a href="#p3"><span class="n">3부 · 2문항 16점</span><span class="t">인공지능 모델링</span><span class="s">머신러닝 학습 · 딥러닝 학습</span></a>
+    <a href="#p4"><span class="n">4부 · 3문항 24점</span><span class="t">모델 성능평가</span><span class="s">성능 지표 · 변수 영향도 · 시뮬레이션</span></a>
+    <a href="#fix"><span class="n">마무리</span><span class="t">실수 모음 · 용어 · 점검 문제</span><span class="s">시험 전날 한 번 더</span></a>
+  </nav>
+</header>
+
+<section class="part" id="map">
+  <div class="part-head">
+    <span class="eyebrow">시험 지도</span>
+    <h2>무엇을, 어디서, 어떻게 묻는가</h2>
+    <p class="sub">15문항은 데이터 하나를 받아 살펴보고, 다듬고, 모델을 만들고, 그 모델의 성적을 읽는 순서로 이어집니다. 먼저 전체 그림을 봅니다.</p>
+  </div>
+  <figure class="dia"><div class="dia-t">출제 범위와 배점 · 100점 만점</div><div class="dia-b"><div class="split" style="height:44px"><div class="a" style="width:30%">탐색적 데이터 분석 30</div><div class="b" style="width:30%">데이터 전처리 30</div><div class="a" style="width:16%">모델링 16</div><div class="b" style="width:24%">성능평가 24</div></div><div class="cards"><div class="card"><span class="k">5문항 · 30점</span><b>탐색적 데이터 분석</b><p>표를 숫자와 그래프로 살펴본다. 기초 통계, 시각화, 상관관계, 이상치.</p></div><div class="card"><span class="k">5문항 · 30점</span><b>데이터 전처리</b><p>빈칸과 튀는 값을 정리하고, 글자를 숫자로 바꾸고, 눈금을 맞춘다.</p></div><div class="card"><span class="k">2문항 · 16점</span><b>인공지능 모델링</b><p>머신러닝 모델과 딥러닝 모델을 학습시킨다.</p></div><div class="card"><span class="k">3문항 · 24점</span><b>모델 성능평가</b><p>모델의 성적을 읽고, 어떤 변수가 중요했는지 보고, 새 값을 넣어 예측해 본다.</p></div></div></div><figcaption>AICE 공식 안내의 출제 범위입니다. 앞의 두 영역이 60점이라, 모델을 만들기 전 단계만 정확히 해도 합격선에 가까워집니다. 시험은 온라인 비대면으로 치르고, 다루는 데이터는 표 형태(Tabular)입니다.</figcaption></figure>
+
+  <h3><span class="q">먼저 알아 둘 것</span>예측 모델이 하는 일</h3>
+  <p>시험이 요구하는 것은 결국 하나입니다. <b>과거의 기록에서 규칙을 찾아, 처음 보는 기록의 답을 맞히는 프로그램</b>을 만드는 일입니다. 이 프로그램을 모델이라고 부릅니다. 사람이 규칙을 써 주지 않습니다. 답이 적힌 예시를 많이 보여 주면 모델이 규칙을 스스로 찾고, 이것을 학습이라고 합니다.</p>
+  <figure class="dia"><div class="dia-t">표에서 예측까지</div><div class="dia-b"><div class="pair"><div class="panel"><div class="pt">답이 적힌 과거 기록 (학습에 쓴다)</div><div class="mtw"><table class="mt"><tr><th class="">방문 횟수</th><th class="">마지막 방문</th><th class="">등급</th><th class="hl"><b>갱신</b></th></tr><tr><td class="">9</td><td class="">5일 전</td><td class="">골드</td><td class="hl">Y</td></tr><tr><td class="">2</td><td class="">70일 전</td><td class="">일반</td><td class="hl">N</td></tr><tr><td class="">7</td><td class="">12일 전</td><td class="">실버</td><td class="hl">Y</td></tr></table></div></div><div class="arr">규칙을 찾는다</div><div class="panel"><div class="pt">답이 없는 새 기록 (예측한다)</div><div class="mtw"><table class="mt"><tr><th class="">방문 횟수</th><th class="">마지막 방문</th><th class="">등급</th><th class="hl"><b>갱신</b></th></tr><tr><td class="">8</td><td class="">9일 전</td><td class="">골드</td><td class="hl">?</td></tr></table></div></div></div></div><figcaption>색칠한 열이 맞혀야 할 답입니다. 답이 되는 열을 <b>종속변수</b>(Output), 답을 맞히는 데 쓰는 나머지 열을 <b>독립변수</b>(Input)라고 부릅니다. 표의 세로줄 하나하나를 변수 또는 컬럼이라고 합니다.</figcaption></figure>
+  <div class="plain"><b>요리에 빗대면</b><p>시험의 흐름은 요리 한 번의 순서와 같습니다. 재료를 꺼내 상태를 살피는 것이 <b>탐색적 데이터 분석</b>, 상한 곳을 도려내고 크기를 맞춰 써는 것이 <b>전처리</b>, 불에 올려 익히는 것이 <b>모델링</b>, 맛을 보고 누구에게 낼지 정하는 것이 <b>성능평가</b>입니다.</p></div>
+
+  <h3><span class="q">도구</span>AIDU · 코드 대신 클릭으로</h3>
+  <p>AIDU는 KT가 만든 실습 도구입니다. 내 컴퓨터에 설치해서 쓰며, 설치한 뒤에는 인터넷 없이도 돌아갑니다. 코드를 쓰는 대신 왼쪽에서 메뉴와 변수를 고르고 버튼을 누르면 오른쪽에 결과가 나옵니다. 읽어 들일 수 있는 파일은 CSV, XLSX, TSV, TXT입니다.</p>
+  <figure class="dia"><div class="dia-t">AIDU 메뉴와 시험 영역의 짝</div><div class="dia-b"><div class="flow"><div class="step"><i class="k" style="font-style:normal">준비</i><b>데이터 가져오기</b><span>파일을 불러온다</span></div><div class="step"><i class="k" style="font-style:normal">1부</i><b>데이터 분석</b><span>기초정보분석 · 시각화 분석</span></div><div class="step"><i class="k" style="font-style:normal">2부</i><b>데이터 가공</b><span>결측치, 스케일 등 다듬기</span></div><div class="step"><i class="k" style="font-style:normal">3부</i><b>AI모델 학습</b><span>머신러닝 학습 · 딥러닝 학습</span></div><div class="step"><i class="k" style="font-style:normal">4부</i><b>AI모델 활용</b><span>변수 영향도 확인 · 시뮬레이션</span></div></div></div><figcaption>메뉴는 위에서 아래로, 작업 순서대로 놓여 있습니다. 문항이 묻는 것이 어느 영역인지 알면 어느 메뉴로 갈지가 정해집니다.</figcaption></figure>
+  <div class="note"><div class="ic">!</div><p><b>메뉴 이름은 버전에 따라 조금 다를 수 있습니다.</b> 이 도구는 예전에 AIDU ez라고 불렸고 지금은 AIDU입니다. 이 교안의 메뉴 이름은 AICE 공식 샘플 문항 해설지에 나온 것을 따랐습니다. 시험 전에 AICE 홈페이지의 사전 환경점검에서 실제 화면을 꼭 한 번 열어 보세요. 시험일 7일 전부터 1일 전까지 체험할 수 있습니다.</p></div>
+
+  <h3><span class="q">문항</span>자주 나오는 문항의 모양</h3>
+  <p>공식 샘플 문항 세 세트(회귀 1, 분류 2)를 보면 문항의 모양이 거의 같습니다. 숫자만 바뀔 뿐 묻는 방식은 아래 열 가지 안에 들어갑니다.</p>
+  <div class="tbl"><table class=""><thead><tr><th>묻는 것</th><th>찾는 곳</th><th>답의 모양</th></tr></thead><tbody>
+    <tr><td>이 과제에 맞는 모델의 종류 (분류 / 회귀)</td><td>문제의 배경 설명</td><td>보기 고르기</td></tr>
+    <tr><td>종속변수가 무엇인가</td><td>문제의 배경 설명, 컬럼 설명</td><td>보기 고르기</td></tr>
+    <tr><td>수치형 변수와 범주형 변수의 개수</td><td>데이터 분석 › 기초정보분석</td><td>숫자</td></tr>
+    <tr><td>한 변수의 평균, 중위수, 표준편차, 분위수 비교</td><td>데이터 분석 › 기초정보분석</td><td>보기 고르기</td></tr>
+    <tr><td>한 범주에 몰린 변수, 특정 범주의 개수</td><td>데이터 분석 › 기초정보분석</td><td>보기 · 숫자</td></tr>
+    <tr><td>어떤 변수와 상관이 가장 큰가</td><td>데이터 분석 › 시각화 분석 › 히트맵</td><td>보기 고르기</td></tr>
+    <tr><td>이상치의 기준선, 사분위수 비교</td><td>데이터 분석 › 시각화 분석 › 박스차트</td><td>보기 · 숫자</td></tr>
+    <tr><td>특정 구간에 속하는 건수</td><td>데이터 분석 › 시각화 분석 › 분포차트</td><td>보기 · 숫자</td></tr>
+    <tr><td>결측치를 채운 뒤 달라진 통계</td><td>데이터 가공</td><td>숫자</td></tr>
+    <tr><td>모델을 학습시킨 뒤의 성능, 영향이 큰 변수, 새 값의 예측</td><td>AI모델 학습, AI모델 활용</td><td>보기 · 숫자</td></tr>
+  </tbody></table></div>
+  <figure class="dia"><div class="dia-t">답을 적는 두 가지 방식</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">객관식</span><b>보기에서 고르기</b><p>네 개 안팎의 보기 가운데 하나를 고른다. 화면의 값과 보기를 하나씩 맞대어 본다.</p></div><div class="card"><span class="k">단답형</span><b>숫자를 직접 적기</b><p>화면에서 읽은 값을 적는다. "소수점 넷째 자리까지 반올림", "00.00 형식"처럼 <b>자릿수 지시</b>가 붙는다.</p></div><div class="card"><span class="k">읽는 법</span><b>단위 k</b><p>그래프의 숫자 뒤에 붙는 k는 천입니다. 129.93k는 129,930. 문항이 k를 붙여 적으라고 하면 붙여서 적는다.</p></div></div></div><figcaption>숫자를 맞게 읽고도 자릿수를 틀리면 오답입니다. 문항의 예시("예시) 12.34")와 같은 모양으로 적습니다.</figcaption></figure>
+
+  <h3><span class="q">이 교안의 연습 데이터</span>온라인 서점 멤버십 고객 8,000명</h3>
+  <p>모든 수치는 연습용으로 만든 가상 데이터 <code>bookclub_members.csv</code>에서 계산했습니다. 온라인 서점의 고객 8,000명에 대해, 멤버십을 갱신했는지(<code>label_renew</code>)를 맞히는 문제입니다. 실제 회사의 데이터가 아니며, 시험 문항과 같은 종류의 질문을 던질 수 있도록 빈칸과 튀는 값을 일부러 섞어 만들었습니다.</p>
+  <div class="tbl"><table class=""><thead><tr><th>열 이름</th><th>뜻</th><th>종류</th></tr></thead><tbody>
+    <tr><td><code>label_renew</code></td><td>멤버십 갱신 여부 (Y / N). <b>맞혀야 할 답</b></td><td>범주형</td></tr>
+    <tr><td><code>age_group</code></td><td>연령대 (20대 ~ 60대이상). 빈칸 420개</td><td>범주형</td></tr>
+    <tr><td><code>gender</code></td><td>성별 (F / M)</td><td>범주형</td></tr>
+    <tr><td><code>member_type</code></td><td>회원 등급 (일반, 실버, 골드, VIP)</td><td>범주형</td></tr>
+    <tr><td><code>pay_method</code></td><td>결제 수단 (카드, 간편결제, 계좌이체)</td><td>범주형</td></tr>
+    <tr><td><code>join_channel</code></td><td>가입 경로 (앱, 웹). 거의 전부 앱</td><td>범주형</td></tr>
+    <tr><td><code>visit_count</code></td><td>최근 3개월 방문 횟수. 빈칸 310개</td><td>수치형</td></tr>
+    <tr><td><code>total_amount</code></td><td>총 구매금액</td><td>수치형</td></tr>
+    <tr><td><code>novel_amount / comic_amount / study_amount</code></td><td>소설 / 만화 / 학습서 구매금액</td><td>수치형</td></tr>
+    <tr><td><code>coupon_count</code></td><td>쿠폰 사용 횟수</td><td>수치형</td></tr>
+    <tr><td><code>last_visit_days</code></td><td>마지막 방문 후 지난 날 수</td><td>수치형</td></tr>
+    <tr><td><code>next_amount</code></td><td>다음 달 구매금액. 회귀 연습용 답</td><td>수치형</td></tr>
+  </tbody></table></div>
+  <div class="note"><div class="ic">?</div><p><b>수치는 파이썬으로 계산한 값입니다.</b> 이 교안을 만든 환경에서는 AIDU를 실행할 수 없어, 같은 계산을 pandas와 scikit-learn으로 했습니다. 평균이나 개수 같은 통계는 어느 도구로 해도 같지만, 모델의 성능 수치는 AIDU에서 직접 돌리면 조금 다르게 나올 수 있습니다.</p></div>
+
+  <h3><span class="q">시간</span>60분을 나눠 쓰는 예</h3>
+  <div class="tbl"><table class=""><thead><tr><th>구간</th><th>시간</th><th>하는 일</th></tr></thead><tbody>
+    <tr><td>데이터 불러오기와 문제 읽기</td><td>5분</td><td>배경과 컬럼 설명을 읽고, 종속변수가 무엇인지 표시해 둔다</td></tr>
+    <tr><td>탐색적 데이터 분석 (5문항)</td><td>15분</td><td>기초정보분석 화면 하나에서 여러 문항이 풀린다</td></tr>
+    <tr><td>데이터 전처리 (5문항)</td><td>15분</td><td>가공한 데이터를 반드시 저장한다. 뒤 문항이 이 데이터를 쓴다</td></tr>
+    <tr><td>모델링과 성능평가 (5문항)</td><td>20분</td><td>학습이 도는 동안 다음 문항을 읽는다</td></tr>
+    <tr><td>검토</td><td>5분</td><td>자릿수와 단위, 저장 여부를 확인한다</td></tr>
+  </tbody></table></div>
+  <p>정해진 규칙이 아니라 하나의 예입니다. 모델 학습은 버튼을 누른 뒤 기다리는 시간이 있으므로, 설정을 틀려 다시 돌리는 일이 없도록 누르기 전에 한 번 더 확인합니다.</p>
+</section>
+
+<section class="part" id="p1">
+  <div class="part-head">
+    <span class="eyebrow">1부 · 탐색적 데이터 분석 · 5문항 30점</span>
+    <h2>표를 숫자와 그래프로 살펴본다</h2>
+    <p class="sub">모델을 만들기 전에 데이터가 어떻게 생겼는지부터 봅니다. 줄여서 EDA라고 부릅니다. 다섯 문항이 대부분 AIDU의 "데이터 분석" 메뉴 두 화면에서 풀립니다.</p>
+  </div>
+  <div class="goals"><strong>이 부분에서 얻어 갈 것</strong><ul>
+    <li>문제의 배경을 읽고 분류인지 회귀인지, 종속변수가 무엇인지 가려낼 수 있다.</li>
+    <li>기초정보분석 화면에서 평균, 중위수, 표준편차, 사분위수, 최빈값을 찾아 읽을 수 있다.</li>
+    <li>히트맵에서 상관이 가장 큰 변수 쌍을 찾을 수 있다.</li>
+    <li>박스차트에서 사분위수와 이상치의 기준선을, 분포차트에서 구간별 건수를 읽을 수 있다.</li>
+  </ul></div>
+  <div class="plain"><b>건강검진에 빗대면</b><p>의사는 처방하기 전에 키와 몸무게를 재고, 피검사 수치를 보고, 엑스레이를 찍습니다. 데이터도 마찬가지입니다. 어떤 항목이 있고, 값이 어디쯤 몰려 있고, 비어 있거나 유난히 튀는 곳은 없는지를 먼저 봐야 다음에 무엇을 손댈지 정할 수 있습니다.</p></div>
+
+  <h3><span class="q">문제 읽기</span>분류인가 회귀인가, 종속변수는 무엇인가</h3>
+  <p>첫 한두 문항은 화면을 볼 필요 없이 문제의 배경 설명에서 풀립니다. 설명에서 "~을 예측하는 AI 모델을 만들어 보자"는 문장을 찾습니다. 예측하려는 그것이 종속변수이고, 그 값의 모양이 모델의 종류를 정합니다.</p>
+  <figure class="dia"><div class="dia-t">네 가지 모델 종류</div><div class="dia-b"><div class="cards"><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><circle cx="20" cy="20" r="3" fill="var(--accent)"/><circle cx="30" cy="34" r="3" fill="var(--accent)"/><circle cx="42" cy="16" r="3" fill="var(--accent)"/><circle cx="38" cy="44" r="3" fill="var(--accent)"/><circle cx="24" cy="50" r="3" fill="var(--accent)"/><circle cx="80" cy="22" r="3" fill="var(--warn)"/><circle cx="92" cy="40" r="3" fill="var(--warn)"/><circle cx="100" cy="18" r="3" fill="var(--warn)"/><circle cx="84" cy="52" r="3" fill="var(--warn)"/><circle cx="70" cy="38" r="3" fill="var(--warn)"/><line x1="62" y1="6" x2="54" y2="64" stroke="var(--fg)" stroke-dasharray="4 3"/></svg><span class="k">어느 쪽인가</span><b>분류모형</b><p>답이 정해진 보기 가운데 하나. 갱신한다/안 한다, 선호한다/안 한다, 질환이 있다/없다.</p></div><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><circle cx="16" cy="54" r="3" fill="var(--accent)"/><circle cx="28" cy="50" r="3" fill="var(--accent)"/><circle cx="40" cy="40" r="3" fill="var(--accent)"/><circle cx="52" cy="42" r="3" fill="var(--accent)"/><circle cx="64" cy="30" r="3" fill="var(--accent)"/><circle cx="78" cy="26" r="3" fill="var(--accent)"/><circle cx="90" cy="18" r="3" fill="var(--accent)"/><circle cx="104" cy="14" r="3" fill="var(--accent)"/><line x1="10" y1="58" x2="110" y2="10" stroke="var(--fg)"/></svg><span class="k">얼마인가</span><b>회귀모형</b><p>답이 이어진 숫자. 다음 달 납부 금액, 가격, 소요 시간.</p></div><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><circle cx="22" cy="22" r="3" fill="var(--accent)"/><circle cx="30" cy="30" r="3" fill="var(--accent)"/><circle cx="18" cy="34" r="3" fill="var(--accent)"/><circle cx="28" cy="16" r="3" fill="var(--accent)"/><circle cx="90" cy="20" r="3" fill="var(--warn)"/><circle cx="98" cy="30" r="3" fill="var(--warn)"/><circle cx="86" cy="32" r="3" fill="var(--warn)"/><circle cx="56" cy="54" r="3" fill="var(--muted)"/><circle cx="64" cy="48" r="3" fill="var(--muted)"/><circle cx="50" cy="46" r="3" fill="var(--muted)"/><circle cx="62" cy="58" r="3" fill="var(--muted)"/></svg><span class="k">누구와 비슷한가</span><b>군집모형</b><p>답이 없다. 비슷한 것끼리 묶기만 한다. 고객을 몇 무리로 나누기.</p></div><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="10,50 24,44 38,48 52,34 66,38 80,24"/><polyline fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-dasharray="4 3" points="80,24 94,28 108,14"/></svg><span class="k">다음은 얼마인가</span><b>시계열모형</b><p>시간 순서대로 쌓인 값의 다음을 맞힌다. 내일의 수요, 다음 주의 기온.</p></div></div></div><figcaption>시험의 과제는 분류 아니면 회귀입니다. 종속변수의 값이 Y/N, 등급 같은 <b>보기</b>면 분류, 금액이나 건수 같은 <b>크기가 있는 숫자</b>면 회귀입니다. 연습 데이터에서 <code>label_renew</code>(Y/N)를 맞히면 분류, <code>next_amount</code>(금액)를 맞히면 회귀입니다.</figcaption></figure>
+  <h4 class="sub">이 대목에 나오는 말</h4>
+  <div class="tbl"><table class="gl"><thead><tr><th>화면에 나오는 말</th><th>말 그대로의 뜻</th><th>여기서 뜻하는 것</th></tr></thead><tbody>
+    <tr><td><b>종속변수</b></td><td>다른 것에 딸려 정해지는 변수</td><td>맞히려는 답. Output, 타깃, 레이블이라고도 한다</td></tr>
+    <tr><td><b>독립변수</b></td><td>스스로 서 있는 변수</td><td>답을 맞히는 데 쓰는 재료. Input, 피처라고도 한다</td></tr>
+    <tr><td><b>수치형 (Numeric)</b></td><td>숫자로 된</td><td>크기를 잴 수 있고 더하거나 평균 낼 수 있는 값. 금액, 횟수, 나이</td></tr>
+    <tr><td><b>범주형 (Object, Category)</b></td><td>갈래로 나뉜</td><td>정해진 보기 가운데 하나인 값. 성별, 등급, 지역. 글자로 적혀 있다</td></tr>
+  </tbody></table></div>
+  <div class="note"><div class="ic">!</div><p><b>숫자로 적혀 있어도 범주형일 수 있습니다.</b> 우편번호나 고객 번호는 숫자지만 더하거나 평균 낼 수 없습니다. 반대로 0과 1로 적힌 "여부"도 뜻으로는 범주입니다. 시험에서는 AIDU가 화면에 표시한 유형(Numeric / Object)을 그대로 세면 됩니다.</p></div>
+
+  <h3><span class="q">기초정보분석</span>표 전체와 변수 하나하나를 숫자로 요약한다</h3>
+  <div class="path"><b>데이터 분석</b><i>›</i><b>기초정보분석</b></div>
+  <p>이 메뉴에서 데이터 파일을 고르고 <b>데이터 범위를 끝까지</b> 늘린 뒤 분석을 실행하면, 맨 위에 표 전체의 요약이 나오고 그 아래로 변수마다 카드가 하나씩 이어집니다. 탐색적 데이터 분석 문항의 절반 이상이 이 한 화면에서 풀립니다.</p>
+  <figure class="dia"><div class="dia-t">기초정보분석 화면이 보여 주는 것 · 연습 데이터의 실제 값</div><div class="dia-b"><div class="trio"><div class="panel"><div class="pt">① 맨 위 · 표 전체 요약</div><div class="mtw"><table class="mt"><tr><th class="">항목</th><th class="">값</th></tr><tr><td class="">행 수</td><td class="">8,000</td></tr><tr><td class="">열 수</td><td class="">14</td></tr><tr><td class="hl">Numeric (수치형)</td><td class="hl">8</td></tr><tr><td class="hl">Object (범주형)</td><td class="hl">6</td></tr><tr><td class="">결측이 있는 칸</td><td class="">730</td></tr><tr><td class="">중복 행</td><td class="">0</td></tr></table></div></div><div class="panel"><div class="pt">② 수치형 변수의 카드</div><div class="mtw"><table class="mt"><tr><th class="">통계</th><th class="">visit_count</th></tr><tr><td class="">count</td><td class="">7,690</td></tr><tr><td class="">distinct</td><td class="">27</td></tr><tr><td class="">missing</td><td class="">310</td></tr><tr><td class="hl">mean</td><td class="hl">6.11</td></tr><tr><td class="hl">sd</td><td class="hl">3.84</td></tr><tr><td class="">min</td><td class="">1.0</td></tr><tr><td class="">Q1</td><td class="">3.0</td></tr><tr><td class="hl">median</td><td class="hl">5.0</td></tr><tr><td class="hl">Q3</td><td class="hl">8.0</td></tr><tr><td class="">max</td><td class="">29.0</td></tr></table></div></div><div class="panel"><div class="pt">③ 범주형 변수의 카드</div><div class="mtw"><table class="mt"><tr><th class="">member_type 최빈값</th><th class="">count</th><th class="">%</th></tr><tr><td class="hl">일반</td><td class="hl">4,443</td><td class="hl">55.54</td></tr><tr><td class="">실버</td><td class="">2,015</td><td class="">25.19</td></tr><tr><td class="">골드</td><td class="">1,098</td><td class="">13.72</td></tr><tr><td class="">VIP</td><td class="">444</td><td class="">5.55</td></tr></table></div></div></div></div><figcaption>화면의 구성을 단순하게 옮겨 그린 것으로 실제 화면과 배치가 다를 수 있습니다. 수치형 변수는 통계 표와 막대 그래프가, 범주형 변수는 값마다의 개수와 비율이 나옵니다. 범주형 카드의 맨 윗줄이 가장 흔한 값, 곧 최빈값입니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · 이 화면 하나로 풀리는 문항 네 가지</span>
+    <ol>
+      <li><b>수치형과 범주형의 개수 차이.</b> Numeric 8개, Object 6개. 차이는 <span class="num">2</span>.</li>
+      <li><b>visit_count의 통계 가운데 가장 큰 것.</b> 평균 6.11, 중위수 5, 표준편차 3.84, 제3사분위수 8. 가장 큰 것은 <span class="num">제3사분위수</span>.</li>
+      <li><b>member_type이 VIP인 고객 수.</b> 범주형 카드에서 VIP 줄을 찾는다. <span class="num">444</span>명.</li>
+      <li><b>한 범주에 90% 넘게 몰린 변수.</b> 범주형 카드의 맨 윗줄 비율을 차례로 본다. join_channel의 "앱"이 <span class="num">99.72%</span>.</li>
+    </ol>
+    <p class="res">네 번째 유형에는 뒷이야기가 있습니다. 거의 모든 행이 같은 값인 변수는 답을 가르는 데 도움이 되지 않습니다. 이런 변수는 모델을 학습시킬 때 재료에서 빼라는 지시가 뒤 문항에 이어집니다.</p>
+  </div>
+  <h4 class="sub">통계 용어를 하나씩</h4>
+  <figure class="dia"><div class="dia-t">가운데를 나타내는 세 가지 · 값이 1, 2, 2, 3, 100일 때</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">무게중심</span><b>평균 (mean) 21.6</b><p>전부 더해 개수로 나눈 값. 100 하나에 크게 끌려갔다.</p></div><div class="card"><span class="k">한가운데</span><b>중위수 (median) 2</b><p>작은 순서로 줄 세웠을 때 한가운데 값. 중앙값이라고도 한다. 튀는 값에 흔들리지 않는다.</p></div><div class="card"><span class="k">가장 흔한</span><b>최빈값 (mode) 2</b><p>가장 자주 나온 값. 글자로 된 변수에도 쓸 수 있다.</p></div></div></div><figcaption>연습용으로 지어낸 다섯 값입니다. 평균과 중위수가 크게 다르면 한쪽에 튀는 값이 있다는 신호입니다. 연습 데이터의 total_amount는 평균 48,478, 중위수 41,400으로 평균이 더 큽니다. 아주 큰 금액을 쓴 소수가 평균을 끌어올렸습니다.</figcaption></figure>
+  <figure class="dia"><div class="dia-t">줄 세워 네 등분하기 · 사분위수 (연습용 예시 값)</div><div class="dia-b"><svg viewBox="0 0 680 150" role="img" aria-label="아홉 개의 값을 줄 세워 네 등분한 지점"><line x1="40" y1="70" x2="650" y2="70" stroke="var(--line)"/><circle cx="60" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="60" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">2</text><circle cx="130" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="130" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">3</text><circle cx="200" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="200" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">4</text><circle cx="270" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="270" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">5</text><circle cx="340" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="340" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">6</text><circle cx="410" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="410" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">7</text><circle cx="480" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="480" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">8</text><circle cx="550" cy="70" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><text x="550" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">9</text><circle cx="620" cy="70" r="15" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><text x="620" y="75" font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle">20</text><line x1="200" y1="92" x2="200" y2="108" stroke="var(--accent)" stroke-width="2"/><text x="200" y="124" font-size="12" fill="var(--accent)" text-anchor="middle">Q1 = 4</text><text x="200" y="140" font-size="11" fill="var(--muted)" text-anchor="middle">제1사분위수</text><line x1="340" y1="92" x2="340" y2="108" stroke="var(--accent)" stroke-width="2"/><text x="340" y="124" font-size="12" fill="var(--accent)" text-anchor="middle">중위수 = 6</text><text x="340" y="140" font-size="11" fill="var(--muted)" text-anchor="middle">제2사분위수</text><line x1="480" y1="92" x2="480" y2="108" stroke="var(--accent)" stroke-width="2"/><text x="480" y="124" font-size="12" fill="var(--accent)" text-anchor="middle">Q3 = 8</text><text x="480" y="140" font-size="11" fill="var(--muted)" text-anchor="middle">제3사분위수</text><text x="620" y="40" font-size="12" fill="var(--warn)" text-anchor="middle">혼자 먼 값</text><path d="M200 30 L480 30" stroke="var(--accent)" stroke-width="1.5"/><text x="340" y="22" font-size="12" fill="var(--accent)" text-anchor="middle">가운데 절반의 폭 IQR = 8 - 4 = 4</text></svg></div><figcaption>값을 작은 것부터 줄 세운 뒤 네 등분하는 자리의 값이 사분위수입니다. 아래에서 4분의 1 지점이 <b>제1사분위수(Q1)</b>, 한가운데가 중위수, 4분의 3 지점이 <b>제3사분위수(Q3)</b>입니다. Q1과 Q3 사이에 전체의 가운데 절반이 들어 있고, 그 폭을 <b>IQR</b>이라고 합니다.</figcaption></figure>
+  <h4 class="sub">기초정보분석 화면에 나오는 말</h4>
+  <div class="tbl"><table class="gl"><thead><tr><th>화면에 나오는 말</th><th>말 그대로의 뜻</th><th>여기서 뜻하는 것</th></tr></thead><tbody>
+    <tr><td><b>count</b></td><td>개수</td><td>비어 있지 않은 값의 수</td></tr>
+    <tr><td><b>distinct</b></td><td>서로 다른</td><td>값의 종류가 몇 가지인지</td></tr>
+    <tr><td><b>missing</b></td><td>빠진</td><td>비어 있는 칸의 수. 결측치</td></tr>
+    <tr><td><b>mean</b></td><td>평균</td><td>전부 더해 개수로 나눈 값</td></tr>
+    <tr><td><b>sd (표준편차)</b></td><td>standard deviation</td><td>값들이 평균에서 보통 얼마나 떨어져 있는지. 클수록 들쭉날쭉하다</td></tr>
+    <tr><td><b>min / max</b></td><td>최소 / 최대</td><td>가장 작은 값 / 가장 큰 값</td></tr>
+    <tr><td><b>Q1 / median / Q3</b></td><td>사분위수</td><td>아래에서 25%, 50%, 75% 지점의 값</td></tr>
+    <tr><td><b>zeros</b></td><td>0들</td><td>값이 0인 칸의 수</td></tr>
+    <tr><td><b>최빈값 · Count(%)</b></td><td>가장 흔한 값</td><td>범주마다의 개수와 전체에서 차지하는 비율</td></tr>
+  </tbody></table></div>
+
+  <h3><span class="q">시각화 분석 · 히트맵</span>어떤 변수끼리 함께 움직이는가</h3>
+  <div class="path"><b>데이터 분석</b><i>›</i><b>시각화 분석</b><i>›</i><b>히트맵</b></div>
+  <div class="plain"><b>키와 신발 크기에 빗대면</b><p>키가 큰 사람은 대체로 발도 큽니다. 한쪽이 커질 때 다른 쪽도 커지는 이런 관계를 <b>양의 상관</b>이라고 합니다. 속도가 빠를수록 걸리는 시간은 줄어드는 것처럼 반대로 움직이면 <b>음의 상관</b>입니다. 이 관계의 세기를 -1에서 1 사이 숫자로 나타낸 것이 <b>상관계수</b>입니다.</p></div>
+  <figure class="dia"><div class="dia-t">상관계수 읽는 법</div><div class="dia-b"><div class="cards"><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><circle cx="16" cy="58" r="2.5" fill="var(--accent)"/><circle cx="28" cy="50" r="2.5" fill="var(--accent)"/><circle cx="40" cy="44" r="2.5" fill="var(--accent)"/><circle cx="52" cy="36" r="2.5" fill="var(--accent)"/><circle cx="64" cy="30" r="2.5" fill="var(--accent)"/><circle cx="76" cy="22" r="2.5" fill="var(--accent)"/><circle cx="90" cy="16" r="2.5" fill="var(--accent)"/><circle cx="104" cy="10" r="2.5" fill="var(--accent)"/></svg><span class="k">양의 상관</span><b>1에 가깝다</b><p>한쪽이 커지면 다른 쪽도 커진다.</p></div><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><circle cx="16" cy="10" r="2.5" fill="var(--accent)"/><circle cx="28" cy="18" r="2.5" fill="var(--accent)"/><circle cx="40" cy="24" r="2.5" fill="var(--accent)"/><circle cx="52" cy="34" r="2.5" fill="var(--accent)"/><circle cx="64" cy="38" r="2.5" fill="var(--accent)"/><circle cx="76" cy="48" r="2.5" fill="var(--accent)"/><circle cx="90" cy="52" r="2.5" fill="var(--accent)"/><circle cx="104" cy="60" r="2.5" fill="var(--accent)"/></svg><span class="k">음의 상관</span><b>-1에 가깝다</b><p>한쪽이 커지면 다른 쪽은 작아진다.</p></div><div class="card"><svg viewBox="0 0 120 70" aria-hidden="true"><rect width="120" height="70" fill="var(--surface)"/><circle cx="16" cy="30" r="2.5" fill="var(--accent)"/><circle cx="28" cy="54" r="2.5" fill="var(--accent)"/><circle cx="40" cy="14" r="2.5" fill="var(--accent)"/><circle cx="52" cy="44" r="2.5" fill="var(--accent)"/><circle cx="64" cy="20" r="2.5" fill="var(--accent)"/><circle cx="76" cy="58" r="2.5" fill="var(--accent)"/><circle cx="90" cy="26" r="2.5" fill="var(--accent)"/><circle cx="104" cy="46" r="2.5" fill="var(--accent)"/></svg><span class="k">상관 없음</span><b>0에 가깝다</b><p>서로 상관없이 움직인다.</p></div></div></div></figure>
+  <figure class="dia"><div class="dia-t">연습 데이터의 실제 히트맵</div><div class="dia-b"><svg viewBox="0 0 562 550" role="img" aria-label="수치형 변수 여덟 개의 상관계수 히트맵"><text x="122" y="46.0" font-size="11" fill="var(--muted)" text-anchor="end">visit_count</text><text transform="translate(160.0,442) rotate(55)" font-size="11" fill="var(--muted)">visit_count</text><rect x="130" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="155.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="182" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.21)"/><text x="207.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.20</text><rect x="234" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.11)"/><text x="259.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.09</text><rect x="286" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.04)"/><text x="311.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.00</text><rect x="338" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.42)"/><text x="363.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.44</text><rect x="390" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.20)"/><text x="415.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.19</text><rect x="442" y="16" width="50" height="50" rx="2" fill="rgba(45,110,200,0.17)"/><text x="467.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.16</text><rect x="494" y="16" width="50" height="50" rx="2" fill="rgba(200,70,55,0.59)"/><text x="519.0" y="46.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.65</text><text x="122" y="98.0" font-size="11" fill="var(--muted)" text-anchor="end">total_amount</text><text transform="translate(212.0,442) rotate(55)" font-size="11" fill="var(--muted)">total_amount</text><rect x="130" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.21)"/><text x="155.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.20</text><rect x="182" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="207.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="234" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.85)"/><text x="259.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.96</text><rect x="286" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.16)"/><text x="311.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.14</text><rect x="338" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.27)"/><text x="363.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.27</text><rect x="390" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.10)"/><text x="415.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.07</text><rect x="442" y="68" width="50" height="50" rx="2" fill="rgba(45,110,200,0.08)"/><text x="467.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.04</text><rect x="494" y="68" width="50" height="50" rx="2" fill="rgba(200,70,55,0.69)"/><text x="519.0" y="98.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.76</text><text x="122" y="150.0" font-size="11" fill="var(--muted)" text-anchor="end">novel_amount</text><text transform="translate(264.0,442) rotate(55)" font-size="11" fill="var(--muted)">novel_amount</text><rect x="130" y="120" width="50" height="50" rx="2" fill="rgba(200,70,55,0.11)"/><text x="155.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.09</text><rect x="182" y="120" width="50" height="50" rx="2" fill="rgba(200,70,55,0.85)"/><text x="207.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.96</text><rect x="234" y="120" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="259.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="286" y="120" width="50" height="50" rx="2" fill="rgba(45,110,200,0.04)"/><text x="311.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.00</text><rect x="338" y="120" width="50" height="50" rx="2" fill="rgba(200,70,55,0.07)"/><text x="363.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.03</text><rect x="390" y="120" width="50" height="50" rx="2" fill="rgba(200,70,55,0.08)"/><text x="415.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.04</text><rect x="442" y="120" width="50" height="50" rx="2" fill="rgba(45,110,200,0.06)"/><text x="467.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.03</text><rect x="494" y="120" width="50" height="50" rx="2" fill="rgba(200,70,55,0.61)"/><text x="519.0" y="150.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.68</text><text x="122" y="202.0" font-size="11" fill="var(--muted)" text-anchor="end">comic_amount</text><text transform="translate(316.0,442) rotate(55)" font-size="11" fill="var(--muted)">comic_amount</text><rect x="130" y="172" width="50" height="50" rx="2" fill="rgba(200,70,55,0.04)"/><text x="155.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.00</text><rect x="182" y="172" width="50" height="50" rx="2" fill="rgba(200,70,55,0.16)"/><text x="207.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.14</text><rect x="234" y="172" width="50" height="50" rx="2" fill="rgba(45,110,200,0.04)"/><text x="259.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.00</text><rect x="286" y="172" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="311.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="338" y="172" width="50" height="50" rx="2" fill="rgba(45,110,200,0.09)"/><text x="363.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.06</text><rect x="390" y="172" width="50" height="50" rx="2" fill="rgba(200,70,55,0.06)"/><text x="415.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.02</text><rect x="442" y="172" width="50" height="50" rx="2" fill="rgba(45,110,200,0.06)"/><text x="467.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.02</text><rect x="494" y="172" width="50" height="50" rx="2" fill="rgba(200,70,55,0.12)"/><text x="519.0" y="202.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.10</text><text x="122" y="254.0" font-size="11" fill="var(--muted)" text-anchor="end">study_amount</text><text transform="translate(368.0,442) rotate(55)" font-size="11" fill="var(--muted)">study_amount</text><rect x="130" y="224" width="50" height="50" rx="2" fill="rgba(200,70,55,0.42)"/><text x="155.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.44</text><rect x="182" y="224" width="50" height="50" rx="2" fill="rgba(200,70,55,0.27)"/><text x="207.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.27</text><rect x="234" y="224" width="50" height="50" rx="2" fill="rgba(200,70,55,0.07)"/><text x="259.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.03</text><rect x="286" y="224" width="50" height="50" rx="2" fill="rgba(45,110,200,0.09)"/><text x="311.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.06</text><rect x="338" y="224" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="363.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="390" y="224" width="50" height="50" rx="2" fill="rgba(200,70,55,0.12)"/><text x="415.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.09</text><rect x="442" y="224" width="50" height="50" rx="2" fill="rgba(45,110,200,0.09)"/><text x="467.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.06</text><rect x="494" y="224" width="50" height="50" rx="2" fill="rgba(200,70,55,0.39)"/><text x="519.0" y="254.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.41</text><text x="122" y="306.0" font-size="11" fill="var(--muted)" text-anchor="end">coupon_count</text><text transform="translate(420.0,442) rotate(55)" font-size="11" fill="var(--muted)">coupon_count</text><rect x="130" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.20)"/><text x="155.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.19</text><rect x="182" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.10)"/><text x="207.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.07</text><rect x="234" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.08)"/><text x="259.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.04</text><rect x="286" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.06)"/><text x="311.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.02</text><rect x="338" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.12)"/><text x="363.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.09</text><rect x="390" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="415.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="442" y="276" width="50" height="50" rx="2" fill="rgba(45,110,200,0.06)"/><text x="467.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.02</text><rect x="494" y="276" width="50" height="50" rx="2" fill="rgba(200,70,55,0.19)"/><text x="519.0" y="306.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.17</text><text x="122" y="358.0" font-size="11" fill="var(--muted)" text-anchor="end">last_visit_days</text><text transform="translate(472.0,442) rotate(55)" font-size="11" fill="var(--muted)">last_visit_days</text><rect x="130" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.17)"/><text x="155.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.16</text><rect x="182" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.08)"/><text x="207.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.04</text><rect x="234" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.06)"/><text x="259.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.03</text><rect x="286" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.06)"/><text x="311.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.02</text><rect x="338" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.09)"/><text x="363.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.06</text><rect x="390" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.06)"/><text x="415.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.02</text><rect x="442" y="328" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="467.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text><rect x="494" y="328" width="50" height="50" rx="2" fill="rgba(45,110,200,0.24)"/><text x="519.0" y="358.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.23</text><text x="122" y="410.0" font-size="11" fill="var(--muted)" text-anchor="end">next_amount</text><text transform="translate(524.0,442) rotate(55)" font-size="11" fill="var(--muted)">next_amount</text><rect x="130" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.59)"/><text x="155.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.65</text><rect x="182" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.69)"/><text x="207.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.76</text><rect x="234" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.61)"/><text x="259.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.68</text><rect x="286" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.12)"/><text x="311.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.10</text><rect x="338" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.39)"/><text x="363.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.41</text><rect x="390" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.19)"/><text x="415.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">0.17</text><rect x="442" y="380" width="50" height="50" rx="2" fill="rgba(45,110,200,0.24)"/><text x="467.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">-0.23</text><rect x="494" y="380" width="50" height="50" rx="2" fill="rgba(200,70,55,0.89)"/><text x="519.0" y="410.0" font-size="11" fill="var(--fg)" text-anchor="middle">1.00</text></svg></div><figcaption>히트맵은 모든 수치형 변수 쌍의 상관계수를 바둑판에 색으로 칠한 그림입니다. AIDU에서는 <b>붉은색이 양의 상관, 파란색이 음의 상관</b>이고 색이 진할수록 관계가 셉니다. 칸에 마우스를 올리면 정확한 값(z)이 뜹니다. 왼쪽 위에서 오른쪽 아래로 내려가는 대각선은 자기 자신과의 상관이라 언제나 1입니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · "total_amount와 가장 큰 양의 상관을 갖는 변수는?"</span>
+    <ol>
+      <li>total_amount 줄을 왼쪽에서 오른쪽으로 훑는다. 자기 자신과 만나는 칸(1.00)은 건너뛴다.</li>
+      <li>가장 붉은 칸은 novel_amount <span class="num">0.96</span>. 그다음이 next_amount 0.76.</li>
+      <li>보기에 novel_amount가 있으면 그것이 답. 보기에 없으면 보기 가운데 값이 가장 큰 것을 고른다.</li>
+      <li>"가장 큰 음의 상관"을 묻는다면 가장 파란 칸을 찾는다. last_visit_days와 next_amount가 <span class="num">-0.23</span>.</li>
+    </ol>
+    <p class="res">색만 보고 고르면 비슷한 칸을 헷갈립니다. 후보 두세 개는 마우스를 올려 숫자로 확인합니다. 상관이 높다고 한쪽이 다른 쪽의 원인이라는 뜻은 아닙니다. 함께 움직인다는 사실만 말해 줍니다.</p>
+  </div>
+
+  <h3><span class="q">시각화 분석 · 박스차트</span>사분위수와 이상치를 한 그림으로</h3>
+  <div class="path"><b>데이터 분석</b><i>›</i><b>시각화 분석</b><i>›</i><b>박스차트</b></div>
+  <div class="plain"><b>반 학생들의 키에 빗대면</b><p>반 학생들을 키순으로 세우면 대부분은 가운데에 모여 있고, 유난히 크거나 작은 몇 명이 양 끝에 있습니다. 박스차트는 가운데 절반을 상자로 그리고, "여기까지는 보통"이라는 선을 위아래에 긋고, 그 선을 넘는 값을 점으로 따로 찍습니다. 이 점들이 <b>이상치</b>입니다.</p></div>
+  <figure class="dia"><div class="dia-t">박스차트의 각 부분</div><div class="dia-b"><svg viewBox="0 0 680 230" role="img" aria-label="세로로 그린 박스차트의 각 부분 이름">
+<line x1="250" y1="46" x2="250" y2="196" stroke="var(--fg)"/><line x1="220" y1="46" x2="280" y2="46" stroke="var(--warn)" stroke-width="2.5"/><line x1="220" y1="196" x2="280" y2="196" stroke="var(--fg)" stroke-width="1.5"/>
+<rect x="200" y="96" width="100" height="70" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><line x1="200" y1="136" x2="300" y2="136" stroke="var(--accent)" stroke-width="3"/>
+<circle cx="250" cy="22" r="5" fill="var(--warn)"/><circle cx="250" cy="10" r="5" fill="var(--warn)"/>
+<g font-size="13" fill="var(--fg)"><text x="330" y="20">이상치 · 선을 넘어선 값은 점으로 찍힌다</text><text x="330" y="50">upper fence · 이상치가 아닌 값의 상한선</text><text x="330" y="100">q3 · 제3사분위수 (상자의 위 끝)</text><text x="330" y="140">median · 중위수 (상자 안의 선)</text><text x="330" y="170">q1 · 제1사분위수 (상자의 아래 끝)</text><text x="330" y="200">lower fence · 이상치가 아닌 값의 하한선</text></g>
+<g stroke="var(--muted)" stroke-dasharray="3 3"><line x1="262" y1="16" x2="324" y2="16"/><line x1="284" y1="46" x2="324" y2="46"/><line x1="304" y1="96" x2="324" y2="96"/><line x1="304" y1="136" x2="324" y2="136"/><line x1="304" y1="166" x2="324" y2="166"/><line x1="284" y1="196" x2="324" y2="196"/></g>
+<path d="M176 96 L176 166" stroke="var(--accent)" stroke-width="1.5"/><text x="168" y="134" font-size="12" fill="var(--accent)" text-anchor="end">IQR</text><text x="168" y="150" font-size="11" fill="var(--muted)" text-anchor="end">q3 - q1</text></svg></div><figcaption>박스에 마우스를 올리면 이 이름들과 값이 함께 뜹니다. 문항이 "이상치가 아닌 값의 상한선"을 물으면 <b>upper fence</b>를, "IQR 기준 이상치"를 물으면 upper fence보다 큰 값을 답합니다. 기준선은 q3에서 IQR의 1.5배만큼 위, q1에서 1.5배만큼 아래입니다.</figcaption></figure>
+  <p>설정에서 정할 것은 두세 가지입니다. <b>Y 컬럼</b>에 분포를 볼 수치형 변수, <b>X 컬럼</b>(또는 <b>Hue 컬럼</b>)에 나눠 볼 범주형 변수를 넣습니다. 그리고 <b>데이터 범위를 끝까지</b> 늘려 전체 데이터가 그려지게 합니다. 범위를 늘리지 않으면 일부만 그려져 값이 달라집니다.</p>
+  <figure class="dia"><div class="dia-t">연습 데이터의 실제 박스차트 · 회원 등급별 총 구매금액</div><div class="dia-b"><svg viewBox="0 0 680 300" role="img" aria-label="회원 등급별 총 구매금액 박스차트"><line x1="70" y1="256.0" x2="664" y2="256.0" stroke="var(--line)"/><text x="62" y="260.0" font-size="11" fill="var(--muted)" text-anchor="end">0k</text><line x1="70" y1="197.0" x2="664" y2="197.0" stroke="var(--line)"/><text x="62" y="201.0" font-size="11" fill="var(--muted)" text-anchor="end">40k</text><line x1="70" y1="138.0" x2="664" y2="138.0" stroke="var(--line)"/><text x="62" y="142.0" font-size="11" fill="var(--muted)" text-anchor="end">80k</text><line x1="70" y1="79.0" x2="664" y2="79.0" stroke="var(--line)"/><text x="62" y="83.0" font-size="11" fill="var(--muted)" text-anchor="end">120k</text><line x1="70" y1="20.0" x2="664" y2="20.0" stroke="var(--line)"/><text x="62" y="24.0" font-size="11" fill="var(--muted)" text-anchor="end">160k</text><line x1="165.0" y1="132.4" x2="165.0" y2="248.6" stroke="var(--fg)"/><line x1="148" y1="132.4" x2="182" y2="132.4" stroke="var(--warn)" stroke-width="2"/><line x1="148" y1="248.6" x2="182" y2="248.6" stroke="var(--fg)"/><rect x="130" y="183.3" width="70" height="34.2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><line x1="130" y1="202.0" x2="200" y2="202.0" stroke="var(--accent)" stroke-width="2.5"/><circle cx="165.0" cy="24" r="2.5" fill="var(--warn)"/><circle cx="165.0" cy="31" r="2.5" fill="var(--warn)"/><circle cx="165.0" cy="38" r="2.5" fill="var(--warn)"/><text x="165.0" y="278" font-size="12.5" font-weight="600" fill="var(--fg)" text-anchor="middle">일반</text><text x="206" y="136.4" font-size="10.5" fill="var(--warn)">83.8k</text><line x1="310.0" y1="106.7" x2="310.0" y2="240.4" stroke="var(--fg)"/><line x1="293" y1="106.7" x2="327" y2="106.7" stroke="var(--warn)" stroke-width="2"/><line x1="293" y1="240.4" x2="327" y2="240.4" stroke="var(--fg)"/><rect x="275" y="167.6" width="70" height="40.7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><line x1="275" y1="191.2" x2="345" y2="191.2" stroke="var(--accent)" stroke-width="2.5"/><circle cx="310.0" cy="24" r="2.5" fill="var(--warn)"/><circle cx="310.0" cy="31" r="2.5" fill="var(--warn)"/><circle cx="310.0" cy="38" r="2.5" fill="var(--warn)"/><text x="310.0" y="278" font-size="12.5" font-weight="600" fill="var(--fg)" text-anchor="middle">실버</text><text x="351" y="110.7" font-size="10.5" fill="var(--warn)">101.2k</text><line x1="455.0" y1="87.7" x2="455.0" y2="233.3" stroke="var(--fg)"/><line x1="438" y1="87.7" x2="472" y2="87.7" stroke="var(--warn)" stroke-width="2"/><line x1="438" y1="233.3" x2="472" y2="233.3" stroke="var(--fg)"/><rect x="420" y="152.0" width="70" height="45.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><line x1="420" y1="177.5" x2="490" y2="177.5" stroke="var(--accent)" stroke-width="2.5"/><circle cx="455.0" cy="24" r="2.5" fill="var(--warn)"/><circle cx="455.0" cy="31" r="2.5" fill="var(--warn)"/><circle cx="455.0" cy="38" r="2.5" fill="var(--warn)"/><text x="455.0" y="278" font-size="12.5" font-weight="600" fill="var(--fg)" text-anchor="middle">골드</text><text x="496" y="91.7" font-size="10.5" fill="var(--warn)">114.1k</text><line x1="600.0" y1="49.8" x2="600.0" y2="230.5" stroke="var(--fg)"/><line x1="583" y1="49.8" x2="617" y2="49.8" stroke="var(--warn)" stroke-width="2"/><line x1="583" y1="230.5" x2="617" y2="230.5" stroke="var(--fg)"/><rect x="565" y="129.7" width="70" height="55.8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><line x1="565" y1="162.7" x2="635" y2="162.7" stroke="var(--accent)" stroke-width="2.5"/><circle cx="600.0" cy="24" r="2.5" fill="var(--warn)"/><circle cx="600.0" cy="31" r="2.5" fill="var(--warn)"/><circle cx="600.0" cy="38" r="2.5" fill="var(--warn)"/><text x="600.0" y="278" font-size="12.5" font-weight="600" fill="var(--fg)" text-anchor="middle">VIP</text><text x="641" y="53.8" font-size="10.5" fill="var(--warn)">139.8k</text><text x="664" y="296" font-size="11" fill="var(--muted)" text-anchor="end">위쪽 점은 이상치입니다. 가장 큰 값은 913k로 그림 밖에 있습니다.</text></svg></div><figcaption>Y 컬럼에 total_amount, X 컬럼에 member_type을 넣은 그림입니다. 주황 선이 각 등급의 upper fence이고 옆의 숫자가 그 값입니다. 상자가 위에 있을수록 그 등급의 구매금액이 전반적으로 높습니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · 박스차트 문항 세 가지</span>
+    <ol>
+      <li><b>"VIP 고객의 총 구매금액이 얼마보다 크면 이상치인가?"</b> VIP 상자에 마우스를 올려 upper fence를 읽는다. <span class="num">139.8k</span>.</li>
+      <li><b>"제1사분위수(Q1)가 가장 낮은 등급은?"</b> 네 상자의 아래 끝을 견준다. 일반 26.1k, 실버 32.3k, 골드 40.0k, VIP 47.8k. 답은 <span class="num">일반</span>.</li>
+      <li><b>"갱신한 고객(Y)의 visit_count에서 이상치가 아닌 값의 상한선은?"</b> X 컬럼을 label_renew, Y 컬럼을 visit_count로 바꾼다. Y 상자의 upper fence는 <span class="num">18</span>. (q1 6, q3 11, IQR 5)</li>
+    </ol>
+    <p class="res">세 번째를 직접 계산하면 q3 + 1.5 × IQR = 11 + 1.5 × 5 = 18.5입니다. 화면에는 18이 뜹니다. 그림의 선은 <b>계산한 기준선 안쪽에 있는 실제 데이터 가운데 가장 큰 값</b>에 그어지기 때문입니다. 방문 횟수는 정수라 18.5라는 값이 없습니다. 문항은 화면에 뜬 값을 묻습니다. 계산하지 말고 읽습니다.</p>
+  </div>
+
+  <h3><span class="q">시각화 분석 · 분포차트</span>값이 어디에 몰려 있는가</h3>
+  <div class="path"><b>데이터 분석</b><i>›</i><b>시각화 분석</b><i>›</i><b>분포차트</b></div>
+  <div class="plain"><b>시험 점수 분포에 빗대면</b><p>반 전체의 점수를 0~9점, 10~19점처럼 구간으로 나눠 구간마다 몇 명인지 막대로 세우면 점수가 어디에 몰려 있는지 한눈에 보입니다. 분포차트(히스토그램)가 이것입니다. 여기에 남학생과 여학생을 색으로 나누면 구간마다 누가 더 많은지도 보입니다.</p></div>
+  <p><b>X 컬럼</b>에 분포를 볼 수치형 변수, <b>Hue 컬럼</b>에 색으로 나눌 범주형 변수를 넣습니다. 막대에 마우스를 올리면 그 구간의 범위와 건수가 뜹니다. 오른쪽 범례에서 범주 이름을 누르면 그 범주만 남기거나 숨길 수 있어, 원하는 범주의 건수만 읽기 편합니다.</p>
+  <figure class="dia"><div class="dia-t">연습 데이터의 실제 분포차트 · 마지막 방문 후 지난 날 수, 갱신 여부로 나눔</div><div class="dia-b"><svg viewBox="0 0 680 250" role="img" aria-label="마지막 방문 후 경과일의 분포를 갱신 여부로 나눠 그린 분포차트"><line x1="52" y1="210.0" x2="664" y2="210.0" stroke="var(--line)"/><text x="44" y="214.0" font-size="11" fill="var(--muted)" text-anchor="end">0</text><line x1="52" y1="161.0" x2="664" y2="161.0" stroke="var(--line)"/><text x="44" y="165.0" font-size="11" fill="var(--muted)" text-anchor="end">300</text><line x1="52" y1="112.0" x2="664" y2="112.0" stroke="var(--line)"/><text x="44" y="116.0" font-size="11" fill="var(--muted)" text-anchor="end">600</text><line x1="52" y1="63.0" x2="664" y2="63.0" stroke="var(--line)"/><text x="44" y="67.0" font-size="11" fill="var(--muted)" text-anchor="end">900</text><line x1="52" y1="14.0" x2="664" y2="14.0" stroke="var(--line)"/><text x="44" y="18.0" font-size="11" fill="var(--muted)" text-anchor="end">1200</text><rect x="54.0" y="177.2" width="15.0" height="32.8" fill="var(--warn)" opacity=".85"/><rect x="69.0" y="48.3" width="15.0" height="161.7" fill="var(--accent)"/><text x="52.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">0</text><rect x="88.0" y="60.6" width="15.0" height="149.4" fill="var(--warn)" opacity=".85"/><rect x="103.0" y="31.0" width="15.0" height="179.0" fill="var(--accent)"/><rect x="122.0" y="77.9" width="15.0" height="132.1" fill="var(--warn)" opacity=".85"/><rect x="137.0" y="110.7" width="15.0" height="99.3" fill="var(--accent)"/><text x="120.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">20</text><rect x="156.0" y="102.4" width="15.0" height="107.6" fill="var(--warn)" opacity=".85"/><rect x="171.0" y="156.4" width="15.0" height="53.6" fill="var(--accent)"/><rect x="190.0" y="128.8" width="15.0" height="81.2" fill="var(--warn)" opacity=".85"/><rect x="205.0" y="180.1" width="15.0" height="29.9" fill="var(--accent)"/><text x="188.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">40</text><rect x="224.0" y="144.0" width="15.0" height="66.0" fill="var(--warn)" opacity=".85"/><rect x="239.0" y="189.9" width="15.0" height="20.1" fill="var(--accent)"/><rect x="258.0" y="164.8" width="15.0" height="45.2" fill="var(--warn)" opacity=".85"/><rect x="273.0" y="200.7" width="15.0" height="9.3" fill="var(--accent)"/><text x="256.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">60</text><rect x="292.0" y="171.1" width="15.0" height="38.9" fill="var(--warn)" opacity=".85"/><rect x="307.0" y="205.6" width="15.0" height="4.4" fill="var(--accent)"/><rect x="326.0" y="181.9" width="15.0" height="28.1" fill="var(--warn)" opacity=".85"/><rect x="341.0" y="208.4" width="15.0" height="1.6" fill="var(--accent)"/><text x="324.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">80</text><rect x="360.0" y="191.7" width="15.0" height="18.3" fill="var(--warn)" opacity=".85"/><rect x="375.0" y="208.5" width="15.0" height="1.5" fill="var(--accent)"/><rect x="394.0" y="196.0" width="15.0" height="14.0" fill="var(--warn)" opacity=".85"/><rect x="409.0" y="209.3" width="15.0" height="0.7" fill="var(--accent)"/><text x="392.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">100</text><rect x="428.0" y="199.7" width="15.0" height="10.3" fill="var(--warn)" opacity=".85"/><rect x="443.0" y="210.0" width="15.0" height="0.0" fill="var(--accent)"/><rect x="462.0" y="204.4" width="15.0" height="5.6" fill="var(--warn)" opacity=".85"/><rect x="477.0" y="209.8" width="15.0" height="0.2" fill="var(--accent)"/><text x="460.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">120</text><rect x="496.0" y="205.9" width="15.0" height="4.1" fill="var(--warn)" opacity=".85"/><rect x="511.0" y="210.0" width="15.0" height="0.0" fill="var(--accent)"/><rect x="530.0" y="207.2" width="15.0" height="2.8" fill="var(--warn)" opacity=".85"/><rect x="545.0" y="210.0" width="15.0" height="0.0" fill="var(--accent)"/><text x="528.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">140</text><rect x="564.0" y="207.2" width="15.0" height="2.8" fill="var(--warn)" opacity=".85"/><rect x="579.0" y="210.0" width="15.0" height="0.0" fill="var(--accent)"/><rect x="598.0" y="207.4" width="15.0" height="2.6" fill="var(--warn)" opacity=".85"/><rect x="613.0" y="210.0" width="15.0" height="0.0" fill="var(--accent)"/><text x="596.0" y="228" font-size="11" fill="var(--muted)" text-anchor="middle">160</text><rect x="632.0" y="206.4" width="15.0" height="3.6" fill="var(--warn)" opacity=".85"/><rect x="647.0" y="210.0" width="15.0" height="0.0" fill="var(--accent)"/><text x="664" y="246" font-size="11" fill="var(--muted)" text-anchor="end">last_visit_days (10일 단위 구간) →</text></svg><div style="font-size:13px;color:var(--muted)">주황이 갱신하지 않은 고객(N), 초록이 갱신한 고객(Y)입니다.</div></div><figcaption>X 컬럼에 last_visit_days, Hue 컬럼에 label_renew를 넣은 그림입니다. 최근에 방문한 고객(왼쪽)일수록 초록이 많고, 오래 안 온 고객(오른쪽)은 거의 주황입니다. 방문한 지 오래될수록 갱신하지 않는다는 것이 그림으로 드러납니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · 분포차트 문항 두 가지</span>
+    <ol>
+      <li><b>"last_visit_days가 0~9에 속하는 고객 중 갱신한(Y) 고객의 수는?"</b> 맨 왼쪽 구간의 초록 막대에 마우스를 올린다. <span class="num">990</span>명.</li>
+      <li><b>"갱신하지 않은 고객이 가장 많은 구간은?"</b> 주황 막대 가운데 가장 높은 것을 찾는다. 10~19 구간, <span class="num">915</span>명.</li>
+    </ol>
+    <p class="res">막대의 폭(구간의 크기)은 도구가 정합니다. 문항이 "0~100에 속하는"처럼 구간을 말하면, 그 범위와 같은 막대를 찾아 마우스를 올립니다. 구간이 잘 안 보이면 X축의 최솟값과 최댓값을 좁혀 확대합니다.</p>
+  </div>
+  <h4 class="sub">그 밖의 그래프</h4>
+  <figure class="dia"><div class="dia-t">질문에 따라 고르는 그래프</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">상관</span><b>히트맵</b><p>수치형 변수끼리의 상관을 한 장에.</p></div><div class="card"><span class="k">분포 비교</span><b>박스차트</b><p>범주별 분포, 사분위수, 이상치.</p></div><div class="card"><span class="k">분포</span><b>분포차트</b><p>수치형 변수가 어디에 몰려 있나. 구간별 건수.</p></div><div class="card"><span class="k">관계</span><b>산점도</b><p>수치형 변수 둘을 가로세로에 놓고 점으로. 함께 움직이는 모양을 본다.</p></div><div class="card"><span class="k">개수 · 평균</span><b>막대 · 카운트 차트</b><p>범주마다 몇 건인지, 또는 범주별 평균이 얼마인지.</p></div></div></div><figcaption>문항이 "IQR", "이상치", "사분위수"를 말하면 박스차트, "분포", "구간에 속하는"을 말하면 분포차트, "상관관계"를 말하면 히트맵입니다.</figcaption></figure>
+  <div class="summary"><h4>1부 핵심 요약</h4><ol>
+    <li><b>01</b><span>종속변수의 값이 보기면 분류, 크기가 있는 숫자면 회귀다.</span></li>
+    <li><b>02</b><span>기초정보분석 화면 하나에서 변수의 종류, 통계, 최빈값, 결측을 모두 읽는다.</span></li>
+    <li><b>03</b><span>히트맵은 붉을수록 양의 상관, 파랄수록 음의 상관이다. 대각선의 1은 건너뛴다.</span></li>
+    <li><b>04</b><span>박스차트의 upper fence가 이상치가 아닌 값의 상한선이다. 계산하지 말고 화면의 값을 읽는다.</span></li>
+    <li><b>05</b><span>어느 화면에서든 데이터 범위를 끝까지 늘린 뒤 조회한다.</span></li>
+  </ol></div>
+</section>
+
+<section class="part" id="p2">
+  <div class="part-head">
+    <span class="eyebrow">2부 · 데이터 전처리 · 5문항 30점</span>
+    <h2>모델이 받아먹을 수 있게 다듬는다</h2>
+    <p class="sub">모델은 계산만 할 줄 아는 기계입니다. 빈칸을 만나면 멈추고, 글자는 읽지 못하고, 숫자가 큰 항목에 휘둘립니다. 전처리는 표를 이 기계에 맞게 손질하는 일이고, AIDU에서는 "데이터 가공" 메뉴에서 합니다.</p>
+  </div>
+  <div class="goals"><strong>이 부분에서 얻어 갈 것</strong><ul>
+    <li>결측치를 최빈값, 중위수, 평균 가운데 알맞은 것으로 채우고, 채운 뒤 통계가 어떻게 달라지는지 읽을 수 있다.</li>
+    <li>이상치의 기준선을 IQR로 설명하고, 지우거나 바꿨을 때의 영향을 말할 수 있다.</li>
+    <li>글자로 된 변수를 숫자로 바꾸는 두 가지 방법을 구분할 수 있다.</li>
+    <li>정규화가 왜 필요한지, 가공한 데이터를 왜 저장해야 하는지 설명할 수 있다.</li>
+  </ul></div>
+  <figure class="dia"><div class="dia-t">네 가지 손질과 각각이 막아 주는 문제</div><div class="dia-b"><div class="flow"><div class="step"><i class="k" style="font-style:normal">빈칸</i><b>결측치 처리</b><span>빈칸이 있으면 계산이 멈춘다</span></div><div class="step"><i class="k" style="font-style:normal">튀는 값</i><b>이상치 처리</b><span>튀는 값이 규칙을 흐린다</span></div><div class="step"><i class="k" style="font-style:normal">글자</i><b>데이터 인코딩</b><span>글자에는 곱셈을 할 수 없다</span></div><div class="step"><i class="k" style="font-style:normal">눈금</i><b>데이터 정규화</b><span>숫자가 큰 변수에 끌려간다</span></div></div></div></figure>
+
+  <h3><span class="q">결측치 처리</span>빈칸을 무엇으로 채울 것인가</h3>
+  <div class="path"><b>데이터 가공</b><i>›</i><b>변수 선택</b><i>›</i><b>결측값 처리</b></div>
+  <div class="plain"><b>출석부에 빗대면</b><p>시험 점수를 집계하는데 몇 명의 칸이 비어 있습니다. 그 학생을 빼 버릴 수도 있고, 그럴듯한 값을 대신 적어 넣을 수도 있습니다. 대신 적어 넣는 것을 <b>대체</b>라고 합니다. 무엇을 적어 넣느냐에 따라 반 평균이 달라지므로, 문항은 어떤 값으로 채울지를 정해 줍니다.</p></div>
+  <figure class="dia"><div class="dia-t">채우는 값 네 가지 · AIDU의 strategy</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">범주형에</span><b>most_frequent · 최빈값</b><p>가장 흔한 값으로 채운다. <b>범주형 변수</b>에 쓴다. 글자는 평균을 낼 수 없기 때문이다.</p></div><div class="card"><span class="k">수치형에</span><b>median · 중위수</b><p>한가운데 값으로 채운다. 튀는 값이 있는 <b>수치형 변수</b>에 안전하다.</p></div><div class="card"><span class="k">수치형에</span><b>mean · 평균</b><p>평균으로 채운다. 값이 고르게 퍼진 수치형 변수에 쓴다.</p></div><div class="card"><span class="k">지정한 값</span><b>constant · 상수</b><p>정해 준 값 하나로 채운다. 0이나 "없음" 같은 값.</p></div></div></div><figcaption>공식 샘플 문항은 "수치형 변수는 중앙값, 범주형 변수는 최빈값으로 대체하시오"처럼 지시합니다. 지시가 곧 답입니다.</figcaption></figure>
+  <figure class="dia"><div class="dia-t">같은 빈칸, 채우는 값에 따라</div><div class="dia-b"><div class="trio"><div class="panel"><div class="pt">원래 값 (예시)</div><div class="mtw"><table class="mt"><tr><th></th><th class="">방문 횟수</th></tr><tr><td class="ix">0</td><td class="">2</td></tr><tr><td class="ix">1</td><td class="na">NaN</td></tr><tr><td class="ix">2</td><td class="">4</td></tr><tr><td class="ix">3</td><td class="">3</td></tr><tr><td class="ix">4</td><td class="">16</td></tr></table></div></div><div class="panel"><div class="pt">중위수 3.5로 채움</div><div class="mtw"><table class="mt"><tr><th></th><th class="">방문 횟수</th></tr><tr><td class="ix">0</td><td class="">2</td></tr><tr><td class="ix">1</td><td class="hl"><b>3.5</b></td></tr><tr><td class="ix">2</td><td class="">4</td></tr><tr><td class="ix">3</td><td class="">3</td></tr><tr><td class="ix">4</td><td class="">16</td></tr></table></div></div><div class="panel"><div class="pt">평균 6.25로 채움</div><div class="mtw"><table class="mt"><tr><th></th><th class="">방문 횟수</th></tr><tr><td class="ix">0</td><td class="">2</td></tr><tr><td class="ix">1</td><td class="hl"><b>6.25</b></td></tr><tr><td class="ix">2</td><td class="">4</td></tr><tr><td class="ix">3</td><td class="">3</td></tr><tr><td class="ix">4</td><td class="">16</td></tr></table></div></div></div></div><figcaption>남은 네 값 2, 3, 4, 16의 중위수는 3.5, 평균은 6.25입니다(연습용 예시 값). 16이라는 튀는 값 때문에 평균이 크게 올라갔습니다. 빈칸의 주인이 평범한 고객이었다면 3.5 쪽이 더 그럴듯합니다. 그래서 튀는 값이 있을 때는 중위수를 씁니다.</figcaption></figure>
+  <figure class="dia"><div class="dia-t">AIDU에서의 순서</div><div class="dia-b"><div class="flow"><div class="step"><i class="k" style="font-style:normal">1</i><b>변수 고르기</b><span>빈칸이 있는 변수를 왼쪽 목록에서 고른다. missing이 0이 아닌 것</span></div><div class="step"><i class="k" style="font-style:normal">2</i><b>방식 고르기</b><span>결측값 처리의 strategy에서 채울 값을 고른다</span></div><div class="step"><i class="k" style="font-style:normal">3</i><b>보기와 적용</b><span>보기로 결과를 확인하고 적용을 누른다</span></div><div class="step"><i class="k" style="font-style:normal">4</i><b>새 변수 확인</b><span>이름 끝에 표시가 붙은 새 변수가 생긴다. 예: age_group_IM</span></div><div class="step"><i class="k" style="font-style:normal">5</i><b>가공 데이터 저장</b><span>아래쪽 저장 버튼을 누른다. 안 누르면 사라진다</span></div></div></div><figcaption>원래 변수는 그대로 남고, 빈칸이 채워진 <b>새 변수</b>가 하나 더 생깁니다. 새 변수의 통계를 눌러 보면 missing이 0으로 바뀌어 있습니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · 채운 뒤에 무엇이 달라지나 (연습 데이터의 실제 값)</span>
+    <ol>
+      <li><b>범주형 age_group을 최빈값으로.</b> 빈칸 420개. 최빈값은 "30대"로 2,358명.</li>
+      <li>채우고 나면 빈칸 420개가 모두 30대가 되어 2,358 + 420 = <span class="num">2,778</span>명. 전체 8,000명 가운데 <span class="num">34.72%</span>.</li>
+      <li><b>수치형 visit_count를 중위수로.</b> 빈칸 310개. 중위수는 5.</li>
+      <li>채우기 전 평균 6.11, 표준편차 3.84. 채운 뒤 평균 <span class="num">6.07</span>, 표준편차 <span class="num">3.77</span>.</li>
+    </ol>
+    <p class="res">"데이터 가공 후 변화된 age_group의 최빈값 비율(%)"이나 "가공 후 visit_count의 표준편차"를 묻는 식으로 출제됩니다. 가운데 값을 310개 더 넣었으니 평균은 중위수 쪽으로 조금 끌려가고, 값들이 가운데로 모여 표준편차는 줄어듭니다. 숫자가 움직이는 방향을 알면 읽은 값이 맞는지 가늠할 수 있습니다.</p>
+  </div>
+  <div class="note"><div class="ic">!</div><p><b>바꾸기 전의 변수는 모델 학습에서 뺍니다.</b> age_group과 age_group_IM이 둘 다 표에 남아 있습니다. 빈칸이 있는 옛 변수를 그대로 학습에 넣으면 안 되므로, 뒤 문항은 "변환하기 전의 변수는 제외 컬럼으로 지정"하라고 지시합니다.</p></div>
+
+  <h3><span class="q">이상치 처리</span>튀는 값을 어떻게 할 것인가</h3>
+  <div class="plain"><b>반 평균 키에 빗대면</b><p>30명의 평균 키를 구하는데 한 명이 170cm 대신 1,700cm로 적혀 있으면 평균이 통째로 틀어집니다. 이렇게 다른 값들과 동떨어진 값이 이상치입니다. 잘못 적힌 것일 수도 있고, 정말로 특별한 경우일 수도 있습니다. 어느 쪽이든 모델이 이 값에 끌려가면 평범한 다수를 잘못 맞히게 됩니다.</p></div>
+  <figure class="dia"><div class="dia-t">이상치를 다루는 세 가지 길</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">삭제</span><b>지운다</b><p>기준선 밖의 행을 표에서 뺀다. 가장 흔한 처방. 행이 줄어든다.</p></div><div class="card"><span class="k">대체</span><b>바꾼다</b><p>기준선 밖의 값을 기준선 값이나 중위수로 바꾼다. 행은 그대로다.</p></div><div class="card"><span class="k">유지</span><b>그대로 둔다</b><p>잘못된 값이 아니라 실제로 일어난 일이라면 남긴다. 사기 거래나 고장을 찾는 문제에서는 이 값이 곧 찾는 대상이다.</p></div></div></div><figcaption>기준선은 1부의 박스차트에서 본 것과 같습니다. 제3사분위수에서 IQR의 1.5배 위, 제1사분위수에서 1.5배 아래입니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · total_amount의 이상치 (연습 데이터의 실제 값)</span>
+    <ol>
+      <li>제1사분위수 29,600, 제3사분위수 57,200. IQR = 57,200 - 29,600 = <span class="num">27,600</span></li>
+      <li>위 기준선 = 57,200 + 1.5 × 27,600 = <span class="num">98,600</span></li>
+      <li>아래 기준선 = 29,600 - 1.5 × 27,600 = -11,800. 금액은 음수가 될 수 없으니 아래쪽 이상치는 없다.</li>
+      <li>위 기준선을 넘는 고객은 <span class="num">234</span>명. 지우면 7,766행이 남는다.</li>
+      <li>평균은 48,478에서 <span class="num">43,630</span>로 내려간다. 최댓값은 913,248에서 98,600로.</li>
+    </ol>
+    <p class="res">전체의 2.9%뿐인 이상치가 평균을 약 4,848 끌어올리고 있었습니다. 지운 뒤의 평균이 중위수(41,400)에 훨씬 가깝습니다.</p>
+  </div>
+
+  <h3><span class="q">데이터 인코딩</span>글자를 숫자로 바꾼다</h3>
+  <div class="plain"><b>계산기에 빗대면</b><p>계산기에 '골드'나 '일반'을 입력할 수는 없습니다. 모델도 속에서는 곱하고 더하는 계산만 하므로, 글자로 된 변수는 숫자로 바꿔 줘야 합니다. 이 바꾸는 일을 <b>인코딩</b>이라고 합니다.</p></div>
+  <figure class="dia"><div class="dia-t">같은 변수, 두 가지 바꾸는 법</div><div class="dia-b"><div class="trio"><div class="panel"><div class="pt">원래 변수</div><div class="mtw"><table class="mt"><tr><th></th><th class="">member_type</th></tr><tr><td class="ix">0</td><td class="">일반</td></tr><tr><td class="ix">1</td><td class="">골드</td></tr><tr><td class="ix">2</td><td class="">VIP</td></tr><tr><td class="ix">3</td><td class="">일반</td></tr></table></div></div><div class="panel"><div class="pt">라벨 인코딩 · 번호 하나</div><div class="mtw"><table class="mt"><tr><th></th><th class="">member_type</th></tr><tr><td class="ix">0</td><td class="">0</td></tr><tr><td class="ix">1</td><td class="">2</td></tr><tr><td class="ix">2</td><td class="">3</td></tr><tr><td class="ix">3</td><td class="">0</td></tr></table></div></div><div class="panel"><div class="pt">원-핫 인코딩 · 범주마다 칸 하나</div><div class="mtw"><table class="mt"><tr><th></th><th class="">일반</th><th class="">실버</th><th class="">골드</th><th class="">VIP</th></tr><tr><td class="ix">0</td><td class="">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td class="ix">1</td><td class="">0</td><td class="">0</td><td class="">1</td><td class="">0</td></tr><tr><td class="ix">2</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">1</td></tr><tr><td class="ix">3</td><td class="">1</td><td class="">0</td><td class="">0</td><td class="">0</td></tr></table></div></div></div></div><figcaption>원-핫은 "해당하는 칸에만 1을 켠다"는 뜻입니다. 범주가 네 가지면 칸이 네 개 생깁니다.</figcaption></figure>
+  <p>번호 하나로 바꾸는 쪽이 간단한데 왜 굳이 칸을 늘릴까요. 빨강 0, 파랑 1, 초록 2로 바꾸면 모델은 이 숫자를 <b>크기</b>로 읽습니다. 초록이 빨강의 두 배라는, 있지도 않은 순서를 배워 버립니다. 순서가 없는 범주는 원-핫으로 바꿔 이런 오해를 막습니다. 회원 등급처럼 순서가 실제로 있는 범주는 번호 하나로 바꿔도 뜻이 통합니다.</p>
+  <div class="note"><div class="ic">?</div><p><b>AIDU의 딥러닝 학습 화면에는 "인코더"를 고르는 칸이 있습니다.</b> 공식 샘플 문항에 "범주형 변수는 데이터 인코더를 sparse로 변경"하라는 지시가 나옵니다. sparse는 범주마다 칸을 따로 두는 원-핫 방식, dense는 범주를 몇 개의 숫자로 압축해 나타내는 방식으로 이해하면 됩니다. 어느 쪽을 고를지는 문항이 정해 줍니다.</p></div>
+
+  <h3><span class="q">데이터 정규화</span>변수마다 다른 눈금을 맞춘다</h3>
+  <div class="plain"><b>시험 점수에 빗대면</b><p>100점 만점 시험의 70점과 10점 만점 시험의 9점을 그대로 더하면 100점짜리 시험이 결과를 좌우합니다. 공정하게 견주려면 같은 눈금으로 환산해야 합니다. 표에서도 구매금액은 수만 단위, 방문 횟수는 한 자릿수라 그대로 두면 모델이 금액에만 끌려갑니다. 눈금을 맞추는 일을 <b>정규화</b> 또는 <b>스케일링</b>이라고 합니다.</p></div>
+  <figure class="dia"><div class="dia-t">눈금을 맞추는 두 가지 방법</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">0 ~ 1 사이로</span><b>최소-최대 정규화 (Min-Max)</b><p>가장 작은 값을 0, 가장 큰 값을 1로 놓고 나머지를 그 사이에 놓는다.<br><br>(값 - 최소) ÷ (최대 - 최소)</p></div><div class="card"><span class="k">평균 0 기준으로</span><b>표준화 (Standard)</b><p>평균을 0으로 놓고, 평균에서 표준편차의 몇 배 떨어졌는지로 나타낸다.<br><br>(값 - 평균) ÷ 표준편차</p></div></div></div><figcaption>두 방법 모두 값의 순서는 그대로 두고 눈금만 바꿉니다. 가장 컸던 값은 바꾼 뒤에도 가장 큽니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · total_amount를 두 방법으로 (연습 데이터의 실제 값)</span>
+    <ol>
+      <li>최소 5,000, 최대 913,248. 평균 48,478, 표준편차 49,652.</li>
+      <li>중위수 41,400을 최소-최대로: (41,400 - 5,000) ÷ (913,248 - 5,000) = <span class="num">0.0401</span></li>
+      <li>같은 값을 표준화로: (41,400 - 48,478) ÷ 49,652 = <span class="num">-0.143</span></li>
+      <li>상위 10% 지점의 75,300도 최소-최대로는 <span class="num">0.0774</span>에 그친다.</li>
+    </ol>
+    <p class="res">최댓값 913,248 하나가 "1"을 차지하는 바람에 고객 대부분이 0에서 0.08 사이에 눌려 붙었습니다. 그래서 순서가 중요합니다. <b>이상치를 먼저 처리하고 그다음에 정규화</b>합니다. 한편 공식 샘플 문항에는 "별도의 스케일링 처리 불필요"라는 지시도 나옵니다. 하라는 것만 하고, 하지 말라는 것은 하지 않습니다.</p>
+  </div>
+  <figure class="dia"><div class="dia-t">전처리의 순서와 꼭 지킬 것</div><div class="dia-b"><div class="flow"><div class="step"><i class="k" style="font-style:normal">1</i><b>결측치</b><span>빈칸부터 채운다</span></div><div class="step"><i class="k" style="font-style:normal">2</i><b>이상치</b><span>튀는 값을 정리한다</span></div><div class="step"><i class="k" style="font-style:normal">3</i><b>인코딩</b><span>글자를 숫자로</span></div><div class="step"><i class="k" style="font-style:normal">4</i><b>정규화</b><span>눈금을 맞춘다</span></div><div class="step"><i class="k" style="font-style:normal">5</i><b>가공 데이터 저장</b><span>저장한 파일을 다음 메뉴에서 고른다</span></div></div></div><figcaption>저장하지 않으면 다음 메뉴의 "작업 데이터 선택"에 가공한 데이터가 나타나지 않습니다. 뒤의 문항은 "문항 N번의 데이터 가공을 통해 신규로 저장된 데이터 사용"처럼 이 파일을 쓰라고 지시합니다.</figcaption></figure>
+  <div class="summary"><h4>2부 핵심 요약</h4><ol>
+    <li><b>01</b><span>범주형의 빈칸은 최빈값, 수치형의 빈칸은 중위수나 평균으로 채운다. 문항의 지시가 우선이다.</span></li>
+    <li><b>02</b><span>채우면 새 변수가 생긴다. 바꾸기 전의 변수는 학습에서 뺀다.</span></li>
+    <li><b>03</b><span>이상치의 기준선은 Q3 + 1.5 × IQR, Q1 - 1.5 × IQR이다.</span></li>
+    <li><b>04</b><span>순서 없는 범주는 원-핫으로, 눈금은 정규화로 맞춘다.</span></li>
+    <li><b>05</b><span>가공한 데이터는 반드시 저장한다.</span></li>
+  </ol></div>
+</section>
+
+<section class="part" id="p3">
+  <div class="part-head">
+    <span class="eyebrow">3부 · 인공지능 모델링 · 2문항 16점</span>
+    <h2>모델에게 데이터를 주고 학습시킨다</h2>
+    <p class="sub">문항 수는 둘뿐이지만 설정할 칸이 많아 실수가 잦은 영역입니다. 문항이 조건을 줄줄이 적어 주고, 그대로 설정한 뒤 학습 버튼을 누릅니다. 모델이 속에서 무엇을 하는지 알면 각 칸의 뜻이 보입니다.</p>
+  </div>
+  <div class="goals"><strong>이 부분에서 얻어 갈 것</strong><ul>
+    <li>Output 컬럼, Input 컬럼, 제외 컬럼에 무엇을 넣어야 하는지 가려낼 수 있다.</li>
+    <li>로지스틱 회귀, KNN, 의사결정나무, 랜덤 포레스트가 각각 어떻게 답을 내는지 말할 수 있다.</li>
+    <li>딥러닝 학습 화면의 Epochs, Batch Size, 활성함수, 레이어 크기가 무엇을 정하는지 설명할 수 있다.</li>
+  </ul></div>
+  <div class="plain"><b>머신러닝과 딥러닝</b><p>둘 다 "답이 적힌 예시에서 규칙을 스스로 찾는" 방법입니다. <b>머신러닝</b>은 스무고개처럼 질문을 거듭하거나, 가까운 이웃을 보거나, 직선을 긋는 등 비교적 단순한 방식의 모델들이고 표 데이터에서 빠르고 잘 맞습니다. <b>딥러닝</b>은 작은 계산 단위를 여러 겹으로 이어 붙인 모델입니다. 시험은 두 가지를 한 번씩 학습시켜 보게 합니다.</p></div>
+  <figure class="dia"><div class="dia-t">보통의 프로그램과 무엇이 다른가</div><div class="dia-b"><div class="pair"><div class="panel"><div class="pt">보통의 프로그램</div><div class="flow"><div class="step"><b>규칙 + 데이터</b><span>사람이 규칙을 써 준다</span></div><div class="step"><b>답</b><span>프로그램이 계산한다</span></div></div></div><div class="arr">순서가 뒤집힌다</div><div class="panel"><div class="pt">학습하는 모델</div><div class="flow"><div class="step"><b>데이터 + 답</b><span>예시를 많이 보여 준다</span></div><div class="step"><b>규칙</b><span>모델이 찾아낸다</span></div></div></div></div></div><figcaption>"30일 넘게 안 오면 갱신하지 않는다"는 규칙을 사람이 쓰는 대신, 갱신 여부가 적힌 고객 기록을 주고 그 경계를 모델이 찾게 합니다.</figcaption></figure>
+
+  <h3><span class="q">머신러닝 학습</span>설정 칸 하나하나의 뜻</h3>
+  <div class="path"><b>AI모델 학습</b><i>›</i><b>머신러닝 학습</b></div>
+  <div class="tbl"><table class="gl"><thead><tr><th>설정 칸</th><th>무엇을 정하나</th><th>어떻게 채우나</th></tr></thead><tbody>
+    <tr><td><b>작업 데이터 선택</b></td><td>어느 파일로 학습할지</td><td>2부에서 가공해 저장한 데이터를 고른다. 원본을 고르면 빈칸이 그대로다</td></tr>
+    <tr><td><b>데이터 유형 · 학습 유형</b></td><td>답이 보기인지 숫자인지</td><td>분류면 Categorical · Classification, 회귀면 Numerical · Regression</td></tr>
+    <tr><td><b>ML 모델 선택</b></td><td>어떤 모델들을 돌려 볼지</td><td>문항이 말한 모델만 고른다. 예: Logistic Regression, KNN, Random Forest</td></tr>
+    <tr><td><b>Output 컬럼</b></td><td>맞혀야 할 답</td><td>종속변수 하나를 옮겨 넣는다</td></tr>
+    <tr><td><b>Input 컬럼</b></td><td>답을 맞히는 데 쓸 재료</td><td>기본으로 나머지 변수가 들어 있다</td></tr>
+    <tr><td><b>제외 컬럼</b></td><td>쓰지 않을 변수</td><td>바꾸기 전의 변수, 한 값에 몰린 변수 등 문항이 빼라고 한 것</td></tr>
+    <tr><td><b>학습 데이터 비율</b></td><td>공부용과 확인용을 어떻게 나눌지</td><td>지시가 없으면 초기 설정값 그대로</td></tr>
+    <tr><td><b>교차 검증 Fold 수</b></td><td>몇 번 나눠 채점할지</td><td>지시가 없으면 초기 설정값 그대로</td></tr>
+    <tr><td><b>모델 Parameter</b></td><td>모델마다의 세부 설정</td><td>"초기 설정값 사용"이면 건드리지 않는다</td></tr>
+  </tbody></table></div>
+  <figure class="dia"><div class="dia-t">변수를 세 바구니에 나눠 담기 · 연습 데이터라면</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">답</span><b>Output 컬럼</b><p><code>label_renew</code><br>맞혀야 할 답. 하나만.</p></div><div class="card"><span class="k">재료</span><b>Input 컬럼</b><p><code>age_group_IM</code>, <code>gender</code>, <code>member_type</code>, <code>pay_method</code>, <code>visit_count_IM</code>, 금액 변수들, <code>coupon_count</code>, <code>last_visit_days</code></p></div><div class="card"><span class="k">쓰지 않음</span><b>제외 컬럼</b><p><code>age_group</code>, <code>visit_count</code> (바꾸기 전의 변수)<br><code>join_channel</code> (99.7%가 한 값)<br><code>next_amount</code> (다음 달의 값이라 지금은 알 수 없다)</p></div></div></div><figcaption>제외할 변수를 빠뜨리는 것이 이 영역에서 가장 흔한 실수입니다. 재료가 하나만 달라도 성능 수치가 달라져 뒤의 문항까지 틀립니다. 문항의 조건을 한 줄씩 짚으며 옮깁니다.</figcaption></figure>
+  <div class="plain"><b>문제집에 빗대면</b><p>문제집으로 공부한 뒤 같은 문제로 시험을 보면 누구나 100점이라 실력을 알 수 없습니다. 그래서 일부는 풀지 않고 남겨 두었다가 실력 확인에 씁니다. 공부에 쓰는 쪽이 <b>학습 데이터</b>, 남겨 둔 쪽이 <b>평가 데이터</b>입니다. 비율 0.7은 70%로 공부하고 30%로 확인한다는 뜻입니다.</p></div>
+  <figure class="dia"><div class="dia-t">나누기와 교차 검증 · 연습 데이터 8,000행이라면</div><div class="dia-b"><div class="split"><div class="a" style="width:70%">학습 5,600행 · 70%</div><div class="b" style="width:30%">평가 2,400행</div></div><div class="pt" style="margin:0">교차 검증 Fold 10 · 학습 데이터를 다시 열 조각으로 나눠, 한 조각씩 돌아가며 채점용으로 쓴다</div><div class="split" style="height:30px"><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div><div class="b" style="width:10%">채점</div><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div><div class="a" style="width:10%"></div></div></div><figcaption>한 번만 채점하면 우연히 쉬운 조각이 걸릴 수 있습니다. 열 번 채점해 평균을 내면 우연이 줄어듭니다. 결과 표에 나오는 성능 수치가 이 평균입니다.</figcaption></figure>
+
+  <h3><span class="q">머신러닝 모델</span>모델마다 답을 내는 방식이 다르다</h3>
+  <figure class="dia"><div class="dia-t">시험에 이름이 나오는 모델들</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">분류</span><b>Logistic Regression</b><p>재료마다 점수를 매겨 더한 뒤, 그 합을 0과 1 사이의 확률로 바꾼다. 0.5를 넘으면 "해당한다". <b>이름은 회귀지만 분류 모델</b>이다.</p></div><div class="card"><span class="k">회귀</span><b>Linear Regression</b><p>점들 사이를 가장 가깝게 지나는 직선을 찾는다. 숫자를 맞힌다.</p></div><div class="card"><span class="k">분류 · 회귀</span><b>K Nearest Neighbor (KNN)</b><p>새 기록과 가장 비슷한 기존 기록 K개를 찾아, 그들의 답을 따른다.</p></div><div class="card"><span class="k">분류 · 회귀</span><b>Decision Tree</b><p>예/아니오 질문을 거듭해 답을 좁힌다. 스무고개.</p></div><div class="card"><span class="k">분류 · 회귀</span><b>Random Forest</b><p>조금씩 다른 나무를 여러 그루 만들어 투표시킨다.</p></div><div class="card"><span class="k">분류 · 회귀</span><b>Light Gradient Boosting</b><p>나무를 차례로 세우며 앞 나무가 틀린 것을 다음 나무가 고친다.</p></div></div></div><figcaption>회귀 문제에서는 같은 모델의 이름이 K Neighbors Regressor, Random Forest Regressor처럼 Regressor로 끝납니다. 분류용은 Classifier입니다.</figcaption></figure>
+  <figure class="dia"><div class="dia-t">KNN · 가까운 이웃에게 묻는다</div><div class="dia-b"><svg viewBox="0 0 680 220" role="img" aria-label="새 점 주변의 가까운 이웃 다섯 개로 답을 정하는 KNN">
+<circle cx="330" cy="110" r="74" fill="none" stroke="var(--muted)" stroke-dasharray="5 4"/>
+<circle cx="300" cy="70" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="372" cy="86" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="290" cy="140" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="180" cy="60" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="150" cy="130" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="220" cy="170" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/><circle cx="120" cy="80" r="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+<circle cx="376" cy="146" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><circle cx="340" cy="166" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><circle cx="480" cy="70" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><circle cx="520" cy="140" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><circle cx="560" cy="90" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><circle cx="470" cy="180" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/><circle cx="600" cy="150" r="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+<circle cx="330" cy="110" r="10" fill="var(--fg)"/><text x="330" y="115" font-size="12" font-weight="700" fill="var(--bg)" text-anchor="middle">?</text>
+<text x="420" y="34" font-size="12" fill="var(--muted)">가까운 이웃 5개: 초록 3, 주황 2 → 초록으로 판정</text>
+<text x="20" y="208" font-size="12" fill="var(--accent)">● 갱신함 (Y)</text><text x="130" y="208" font-size="12" fill="var(--warn)">● 갱신 안 함 (N)</text><text x="270" y="208" font-size="12" fill="var(--fg)">● 새 고객</text></svg></div><figcaption>이사 갈 동네가 살기 좋은지 궁금하면 그 동네에 사는 가까운 사람 몇 명에게 물어봅니다. KNN은 새 고객과 방문 횟수, 구매금액 등이 가장 비슷한 고객 K명을 찾아 다수결로 답을 정합니다. "비슷하다"를 숫자의 거리로 재기 때문에, 눈금이 큰 변수에 휘둘리지 않도록 정규화가 특히 중요한 모델입니다.</figcaption></figure>
+  <figure class="dia"><div class="dia-t">Decision Tree · 스무고개 (설명을 위한 예시)</div><div class="dia-b"><svg viewBox="0 0 680 230" role="img" aria-label="질문을 거듭해 갱신 여부를 가르는 의사결정나무 예시">
+<g stroke="var(--muted)" stroke-width="1.5" fill="none"><path d="M340 52 L190 100"/><path d="M340 52 L490 100"/><path d="M190 138 L110 186"/><path d="M190 138 L270 186"/></g>
+<g stroke-width="1.5"><rect x="230" y="16" width="220" height="38" rx="6" fill="var(--surface2)" stroke="var(--line)"/><rect x="90" y="100" width="200" height="38" rx="6" fill="var(--surface2)" stroke="var(--line)"/>
+<rect x="430" y="100" width="120" height="38" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/><rect x="50" y="186" width="120" height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="210" y="186" width="120" height="34" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/></g>
+<g font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle"><text x="340" y="40">마지막 방문이 30일 이내인가?</text><text x="190" y="124">방문 횟수가 5회 이상인가?</text><text x="490" y="124">갱신 안 함</text><text x="110" y="208">갱신함</text><text x="270" y="208">갱신 안 함</text></g>
+<g font-size="12" fill="var(--muted)" text-anchor="middle"><text x="250" y="78">예</text><text x="430" y="78">아니오</text><text x="136" y="166">예</text><text x="244" y="166">아니오</text></g></svg></div><figcaption>어떤 질문을 어떤 순서로 할지를 데이터에서 스스로 찾는 것이 학습입니다. 그림의 30일, 5회는 설명을 위해 지어낸 값입니다. 질문을 너무 깊이 이어 가면 학습 데이터의 우연까지 외워 버립니다.</figcaption></figure>
+  <figure class="dia"><div class="dia-t">Random Forest · 여러 나무의 다수결</div><div class="dia-b"><div class="cards"><div class="card"><b>나무 1</b><p>갱신함</p></div><div class="card"><b>나무 2</b><p>갱신 안 함</p></div><div class="card"><b>나무 3</b><p>갱신함</p></div><div class="card"><span class="k">최종 답</span><b>다수결</b><p><b>갱신함</b> (2 대 1)</p></div></div></div><figcaption>한 사람의 판단은 치우칠 수 있지만 여러 사람이 투표하면 덜 틀립니다. 실제로는 나무를 백 그루쯤 세웁니다.</figcaption></figure>
+
+  <h3><span class="q">딥러닝 학습</span>작은 계산을 여러 겹으로 쌓는다</h3>
+  <div class="path"><b>AI모델 학습</b><i>›</i><b>딥러닝 학습</b></div>
+  <p>딥러닝 모델의 가장 작은 단위는 <b>뉴런</b>입니다. 뉴런 하나는 들어온 값마다 가중치를 곱해 더하고, 그 결과를 활성함수에 한 번 통과시켜 내보냅니다. 이 뉴런을 나란히 놓은 것이 층(레이어)이고, 층을 겹겹이 쌓은 것이 딥러닝 모델입니다.</p>
+  <figure class="dia"><div class="dia-t">뉴런 하나가 하는 일</div><div class="dia-b"><svg viewBox="0 0 680 170" role="img" aria-label="뉴런 하나의 계산">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+<g stroke-width="1.5"><rect x="20" y="26" width="110" height="40" rx="6" fill="var(--surface)" stroke="var(--line)"/><rect x="20" y="104" width="110" height="40" rx="6" fill="var(--surface)" stroke="var(--line)"/><rect x="260" y="57" width="170" height="56" rx="6" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="490" y="57" width="110" height="56" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/></g>
+<g font-size="13" font-weight="600" fill="var(--fg)" text-anchor="middle"><text x="75" y="51">방문 횟수</text><text x="75" y="129">지난 날 수</text><text x="345" y="81">곱해서 더하기</text><text x="545" y="81">활성함수</text><text x="650" y="90">출력</text></g>
+<g font-size="12" fill="var(--muted)" text-anchor="middle"><text x="345" y="101">입력 × 가중치 + 편향</text><text x="545" y="101">relu</text><text x="196" y="48" fill="var(--accent)">가중치</text><text x="196" y="136" fill="var(--accent)">가중치</text></g>
+<g stroke="var(--muted)" stroke-width="1.5" fill="none"><path d="M130 46 L258 78" marker-end="url(#ah3)"/><path d="M130 124 L258 94" marker-end="url(#ah3)"/><path d="M430 85 L488 85" marker-end="url(#ah3)"/><path d="M600 85 L628 85" marker-end="url(#ah3)"/></g></svg></div><figcaption><b>가중치</b>는 입력마다 붙은 다이얼로, 그 입력을 얼마나 중요하게 볼지를 정합니다. 처음에는 아무 값이나 들어 있고, 학습하면서 답이 잘 맞는 쪽으로 조금씩 돌아갑니다. 학습이란 이 다이얼 수천 개를 맞춰 가는 일입니다.</figcaption></figure>
+  <h4 class="sub">딥러닝 학습 화면의 설정</h4>
+  <div class="tbl"><table class="gl"><thead><tr><th>화면에 나오는 말</th><th>말 그대로의 뜻</th><th>여기서 뜻하는 것</th></tr></thead><tbody>
+    <tr><td><b>활성함수 (relu)</b></td><td>activation</td><td>뉴런이 값을 내보내기 전에 한 번 다듬는 규칙. relu는 음수를 0으로 만들고 양수는 그대로 둔다</td></tr>
+    <tr><td><b>FC 레이어 수</b></td><td>Fully Connected layer</td><td>뉴런을 나란히 놓은 층을 몇 겹 쌓을지</td></tr>
+    <tr><td><b>FC 레이어 크기</b></td><td></td><td>한 층에 뉴런을 몇 개 둘지. 예: 128</td></tr>
+    <tr><td><b>드롭아웃</b></td><td>drop out = 중간에 빠지다</td><td>학습할 때 뉴런 일부를 무작위로 쉬게 하는 비율. 답을 외우는 것을 막는다. 0이면 쓰지 않는다</td></tr>
+    <tr><td><b>Epochs</b></td><td>epoch = 한 시대</td><td>학습 데이터 전체를 몇 번 되풀이해 볼지</td></tr>
+    <tr><td><b>Batch Size</b></td><td>한 묶음의 크기</td><td>한 번에 몇 행씩 묶어서 보고 다이얼을 고칠지</td></tr>
+    <tr><td><b>Early Stop</b></td><td>일찍 멈추기</td><td>성능이 몇 번 연속 나아지지 않으면 학습을 멈출지</td></tr>
+    <tr><td><b>Optimizer (adam)</b></td><td>최적화 도구</td><td>다이얼을 고쳐 나가는 방법. adam이 가장 널리 쓰인다</td></tr>
+    <tr><td><b>Learning Rate</b></td><td>학습률</td><td>다이얼을 한 번에 얼마나 크게 돌릴지. 크면 빠르지만 출렁이고, 작으면 안정되지만 느리다</td></tr>
+  </tbody></table></div>
+  <div class="plain"><b>문제집에 빗대면</b><p>학습 데이터 5,600행이 문제집 한 권입니다. 한 번에 다 풀고 채점하는 대신 256문제씩 끊어서 풀고 그때마다 채점과 복습을 합니다. 이 한 묶음이 <b>Batch</b>이고, 문제집 한 권을 끝까지 푸는 것이 <b>Epoch</b> 1입니다. Epochs 20이면 같은 문제집을 스무 번 되풀이합니다.</p></div>
+  <figure class="dia"><div class="dia-t">Epochs 20, Batch Size 256으로 학습했을 때의 손실 · 연습 데이터</div><div class="dia-b"><svg viewBox="0 0 680 200" role="img" aria-label="에폭마다의 손실 곡선"><line x1="52" y1="166.0" x2="664" y2="166.0" stroke="var(--line)"/><text x="44" y="170.0" font-size="11" fill="var(--muted)" text-anchor="end">0.0</text><line x1="52" y1="115.3" x2="664" y2="115.3" stroke="var(--line)"/><text x="44" y="119.3" font-size="11" fill="var(--muted)" text-anchor="end">0.2</text><line x1="52" y1="64.7" x2="664" y2="64.7" stroke="var(--line)"/><text x="44" y="68.7" font-size="11" fill="var(--muted)" text-anchor="end">0.4</text><line x1="52" y1="14.0" x2="664" y2="14.0" stroke="var(--line)"/><text x="44" y="18.0" font-size="11" fill="var(--muted)" text-anchor="end">0.6</text><text x="52.0" y="188" font-size="11" fill="var(--muted)" text-anchor="middle">1</text><text x="213.1" y="188" font-size="11" fill="var(--muted)" text-anchor="middle">6</text><text x="374.1" y="188" font-size="11" fill="var(--muted)" text-anchor="middle">11</text><text x="535.2" y="188" font-size="11" fill="var(--muted)" text-anchor="middle">16</text><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="52.0,24.5 84.2,55.3 116.4,67.2 148.6,73.6 180.8,77.7 213.1,80.3 245.3,82.2 277.5,83.3 309.7,83.9 341.9,84.3 374.1,84.8 406.3,85.1 438.5,85.2 470.7,85.4 502.9,85.7 535.2,85.8 567.4,86.0 599.6,86.2 631.8,86.3 664.0,86.4"/><text x="664" y="188" font-size="11" fill="var(--muted)" text-anchor="end">epoch</text></svg></div><figcaption>손실은 모델의 답이 정답에서 얼마나 먼지를 나타내는 점수로, 낮을수록 좋습니다. 처음 몇 에폭에 크게 내려가고 뒤로 갈수록 평평해집니다. 5,600행을 256개씩 묶으면 한 에폭에 22묶음입니다. 이 곡선은 scikit-learn의 신경망(층 1개, 뉴런 128개, relu)으로 학습한 것이며, 평가 데이터 정확도는 0.8292였습니다. AIDU에서 돌린 수치와는 다를 수 있습니다.</figcaption></figure>
+  <div class="note"><div class="ic">!</div><p><b>학습이 끝나면 모델을 저장합니다.</b> 오른쪽 위의 모델 저장을 눌러야 4부의 "AI모델 활용" 메뉴에서 이 모델을 고를 수 있습니다. 문항에도 "모델 학습 후 모델 저장 기능을 통해 모델을 저장하시오"라고 적혀 있습니다.</p></div>
+  <div class="summary"><h4>3부 핵심 요약</h4><ol>
+    <li><b>01</b><span>작업 데이터는 가공해 저장한 것을 고른다.</span></li>
+    <li><b>02</b><span>Output에 종속변수 하나, 제외 컬럼에 바꾸기 전의 변수와 문항이 지정한 변수를 넣는다.</span></li>
+    <li><b>03</b><span>분류와 회귀를 먼저 정해야 모델 목록과 성능 지표가 맞게 나온다.</span></li>
+    <li><b>04</b><span>Epochs는 되풀이 횟수, Batch Size는 한 묶음의 크기다.</span></li>
+    <li><b>05</b><span>학습 뒤에는 모델을 저장한다.</span></li>
+  </ol></div>
+</section>
+
+<section class="part" id="p4">
+  <div class="part-head">
+    <span class="eyebrow">4부 · 모델 성능평가 · 3문항 24점</span>
+    <h2>모델의 성적표를 읽고, 써 본다</h2>
+    <p class="sub">학습이 끝나면 화면에 성능 수치가 표로 나옵니다. 이 표를 읽어 가장 좋은 모델을 고르고, 어떤 변수가 답에 영향을 많이 줬는지 보고, 새 값을 넣어 예측해 봅니다.</p>
+  </div>
+  <div class="goals"><strong>이 부분에서 얻어 갈 것</strong><ul>
+    <li>Accuracy, Precision, Recall, F1이 각각 무엇을 재는지 설명하고 표에서 가장 좋은 모델을 고를 수 있다.</li>
+    <li>회귀 지표 MAE, MSE, RMSE, R2를 읽고 크기의 방향(작을수록 좋은지 클수록 좋은지)을 구분할 수 있다.</li>
+    <li>변수 영향도 화면에서 영향이 큰 변수를 찾을 수 있다.</li>
+    <li>시뮬레이션에 값을 넣어 예측 결과와 확률을 읽을 수 있다.</li>
+  </ul></div>
+
+  <h3><span class="q">성능평가 · 분류</span>결과 표에서 가장 좋은 모델 고르기</h3>
+  <div class="plain"><b>화재경보기에 빗대면</b><p>경보기가 틀리는 방식은 둘입니다. 불이 났는데 안 울리는 것(놓침)과 불이 없는데 울리는 것(헛짚음). 둘은 피해가 전혀 다릅니다. 분류 모델의 성적도 "몇 개 맞혔나" 하나로 끝나지 않고, 어느 쪽으로 틀렸는지를 나눠서 봅니다.</p></div>
+  <figure class="dia"><div class="dia-t">네 칸으로 나눈 성적 · 연습 데이터의 Random Forest, 평가 데이터 2,400행</div><div class="dia-b"><div class="cm"><div></div><div class="h">모델이 N이라 함</div><div class="h">모델이 Y라 함</div><div class="h">실제 N</div><div class="c ok"><b>1,208</b>맞음 (TN)</div><div class="c no"><b>161</b>헛짚음 (FP)</div><div class="h">실제 Y</div><div class="c no"><b>267</b>놓침 (FN)</div><div class="c ok"><b>764</b>맞음 (TP)</div></div></div><figcaption>찾으려는 쪽(여기서는 갱신함, Y)을 기준으로 이름을 붙입니다. 초록 칸이 맞힌 것, 주황 칸이 틀린 것입니다. 이 네 숫자에서 모든 지표가 나옵니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · 네 칸에서 네 지표를 뽑는다</span>
+    <ol>
+      <li><b>Accuracy (정확도)</b> = 맞힌 것 ÷ 전체 = (1,208 + 764) ÷ 2,400 = <span class="num">0.8217</span></li>
+      <li><b>Precision (정밀도)</b> = Y라고 한 것 가운데 진짜 Y = 764 ÷ (764 + 161) = <span class="num">0.8259</span></li>
+      <li><b>Recall (재현율)</b> = 진짜 Y 가운데 찾아낸 것 = 764 ÷ (764 + 267) = <span class="num">0.7410</span></li>
+      <li><b>F1</b> = 정밀도와 재현율을 하나로 묶은 점수 = 2 × 0.8259 × 0.7410 ÷ (0.8259 + 0.7410) = <span class="num">0.7812</span></li>
+    </ol>
+    <p class="res">정밀도는 "모델이 Y라고 한 말을 얼마나 믿을 수 있나", 재현율은 "진짜 Y를 얼마나 빠짐없이 찾았나"입니다. 헛짚으면 곤란한 일(스팸으로 잘못 분류된 중요한 메일)에는 정밀도를, 놓치면 곤란한 일(질환 진단)에는 재현율을 봅니다. 넷 다 클수록 좋습니다.</p>
+  </div>
+  <figure class="dia"><div class="dia-t">머신러닝 학습 결과 표 · 연습 데이터의 네 모델</div><div class="dia-b"><div class="mtw"><table class="mt"><tr><th class="">Model</th><th class="">Accuracy</th><th class="">AUC</th><th class="">Recall</th><th class="">Prec.</th><th class="">F1</th></tr><tr><td class="hl">Logistic Regression</td><td class="hl">0.8498</td><td class="hl">0.9310</td><td class="hl">0.8033</td><td class="hl">0.8403</td><td class="hl">0.8213</td></tr><tr><td class="">Random Forest Classifier</td><td class="">0.8363</td><td class="">0.9155</td><td class="">0.7776</td><td class="">0.8311</td><td class="">0.8032</td></tr><tr><td class="">K Neighbors Classifier</td><td class="">0.7996</td><td class="">0.8638</td><td class="">0.7460</td><td class="">0.7787</td><td class="">0.7618</td></tr><tr><td class="">Decision Tree Classifier</td><td class="">0.7773</td><td class="">0.7729</td><td class="">0.7418</td><td class="">0.7405</td><td class="">0.7408</td></tr></table></div></div><figcaption>학습이 끝나면 고른 모델들이 한 표에 나란히 나옵니다. 맨 위가 정렬 기준(여기서는 Accuracy)으로 1등인 모델입니다. 이 수치는 scikit-learn으로 학습 데이터를 열 번 나눠 채점한 평균이며, AIDU에서 직접 돌리면 조금 다르게 나올 수 있습니다.</figcaption></figure>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · "~ 기준으로 성능이 가장 좋은 모델을 고르시오"</span>
+    <ol>
+      <li><b>보기: Logistic Regression, KNN, Random Forest. 기준: Precision.</b> Prec. 열에서 세 모델을 찾는다. 0.8403, 0.7787, 0.8311. 가장 큰 <span class="num">Logistic Regression</span>.</li>
+      <li><b>보기: KNN, Decision Tree, Random Forest. 기준: F1.</b> F1 열에서 0.7618, 0.7408, 0.8032. 가장 큰 <span class="num">Random Forest</span>.</li>
+      <li>표는 Accuracy 순으로 정렬되어 있어도, 문항이 말한 기준의 열을 따로 본다. 맨 윗줄이 언제나 답은 아니다.</li>
+    </ol>
+    <p class="res">실수는 두 군데서 납니다. 문항이 말한 기준과 다른 열을 보는 것, 그리고 보기에 없는 모델을 답하는 것입니다. 기준 열에 손가락을 대고 보기에 있는 모델만 견줍니다.</p>
+  </div>
+  <h4 class="sub">분류 결과 표의 열</h4>
+  <div class="tbl"><table class="gl"><thead><tr><th>화면에 나오는 말</th><th>말 그대로의 뜻</th><th>여기서 뜻하는 것</th></tr></thead><tbody>
+    <tr><td><b>Accuracy</b></td><td>정확도</td><td>전체 가운데 맞힌 비율</td></tr>
+    <tr><td><b>AUC</b></td><td>Area Under Curve</td><td>판정 기준을 이리저리 옮겨 가며 본 종합 성적. 1에 가까울수록 좋고 0.5면 찍기 수준</td></tr>
+    <tr><td><b>Recall</b></td><td>재현율</td><td>진짜 해당하는 것 가운데 찾아낸 비율</td></tr>
+    <tr><td><b>Prec.</b></td><td>Precision, 정밀도</td><td>해당한다고 한 것 가운데 진짜인 비율</td></tr>
+    <tr><td><b>F1</b></td><td></td><td>정밀도와 재현율을 함께 본 점수</td></tr>
+    <tr><td><b>Kappa · MCC</b></td><td></td><td>우연히 맞힌 몫을 걷어 내고 본 성적. 클수록 좋다</td></tr>
+    <tr><td><b>TT (Sec)</b></td><td>Training Time</td><td>학습에 걸린 시간(초). 성능이 아니다</td></tr>
+  </tbody></table></div>
+
+  <h3><span class="q">성능평가 · 회귀</span>얼마나 빗나갔는가</h3>
+  <p>숫자를 맞히는 회귀에서는 맞혔다/틀렸다가 없습니다. 대신 예측이 정답에서 얼마나 떨어졌는지, 곧 <b>오차</b>를 잽니다.</p>
+  <div class="calc">
+    <span class="tag">숫자로 따라가기 · 회귀의 세 지표를 손으로 계산하기 (연습용 예시 값)</span>
+    <ol>
+      <li>정답이 100, 200, 300이고 모델의 예측이 110, 190, 330이라고 하자. 오차는 +10, -10, +30.</li>
+      <li><b>MAE</b>: 부호를 떼고 평균. (10 + 10 + 30) ÷ 3 = <span class="num">16.7</span></li>
+      <li><b>MSE</b>: 제곱해서 평균. (100 + 100 + 900) ÷ 3 = <span class="num">366.7</span></li>
+      <li><b>RMSE</b>: MSE의 제곱근. √366.7 = <span class="num">19.1</span></li>
+    </ol>
+    <p class="res">MAE는 "평균적으로 16.7만큼 빗나간다"로 바로 읽힙니다. MSE는 제곱하기 때문에 30짜리 큰 오차 하나가 거의 전부(900 ÷ 1,100)를 차지합니다. 크게 틀리는 것을 특히 싫어하는 지표입니다. <b>셋 다 작을수록 좋습니다.</b></p>
+  </div>
+  <figure class="dia"><div class="dia-t">회귀 학습 결과 표 · 연습 데이터로 next_amount를 맞혔을 때</div><div class="dia-b"><div class="mtw"><table class="mt"><tr><th class="">Model</th><th class="">MAE</th><th class="">MSE</th><th class="">RMSE</th><th class="">R2</th></tr><tr><td class="hl">Linear Regression</td><td class="hl">7,305</td><td class="hl">84,907,031</td><td class="hl">9,214</td><td class="hl">0.8587</td></tr><tr><td class="">Random Forest Regressor</td><td class="">7,749</td><td class="">95,691,261</td><td class="">9,782</td><td class="">0.8410</td></tr><tr><td class="">K Neighbors Regressor</td><td class="">9,283</td><td class="">139,161,435</td><td class="">11,797</td><td class="">0.7692</td></tr></table></div></div><figcaption>MAE가 가장 작은 모델이 맨 위입니다. next_amount의 평균이 35,030이므로, MAE 7,305은 평균적으로 그 5분의 1쯤 빗나간다는 뜻입니다. <b>R2</b>(결정계수)만 방향이 반대입니다. 1에 가까울수록 좋고, 0이면 "언제나 평균이라고 답하는 것"과 같은 수준입니다.</figcaption></figure>
+  <div class="note"><div class="ic">!</div><p><b>분류 지표는 클수록, 회귀의 오차 지표는 작을수록 좋습니다.</b> "MAE 기준으로 가장 성능이 좋은 모델"은 MAE가 가장 <b>작은</b> 모델입니다. 분류에 익숙해진 뒤 회귀 문항에서 가장 큰 값을 고르는 실수가 흔합니다.</p></div>
+
+  <h3><span class="q">변수 영향도</span>어떤 변수가 답을 좌우했는가</h3>
+  <div class="path"><b>AI모델 활용</b><i>›</i><b>저장한 모델 선택</b><i>›</i><b>변수 영향도 확인</b></div>
+  <div class="plain"><b>요리의 재료에 빗대면</b><p>맛을 좌우한 재료가 무엇인지 알면 다음 요리가 쉬워집니다. 변수 영향도는 모델이 답을 낼 때 어떤 변수에 많이 기댔는지를 막대의 길이로 보여 줍니다. 막대가 긴 변수일수록 그 값이 바뀌면 예측이 크게 달라집니다.</p></div>
+  <figure class="dia"><div class="dia-t">연습 데이터에서 계산한 변수 영향도</div><div class="dia-b"><div class="bars"><div class="bar-row"><span>visit_count</span><span class="tr"><i class="" style="width:100.0%"></i></span><span>0.377</span></div><div class="bar-row"><span>last_visit_days</span><span class="tr"><i class="" style="width:89.7%"></i></span><span>0.338</span></div><div class="bar-row"><span>member_type</span><span class="tr"><i class="" style="width:42.3%"></i></span><span>0.159</span></div><div class="bar-row"><span>coupon_count</span><span class="tr"><i class="" style="width:26.7%"></i></span><span>0.100</span></div><div class="bar-row"><span>pay_method</span><span class="tr"><i class="" style="width:3.8%"></i></span><span>0.014</span></div><div class="bar-row"><span>total_amount</span><span class="tr"><i class="" style="width:2.6%"></i></span><span>0.010</span></div><div class="bar-row"><span>gender</span><span class="tr"><i class="" style="width:1.5%"></i></span><span>0.001</span></div><div class="bar-row"><span>comic_amount</span><span class="tr"><i class="" style="width:1.5%"></i></span><span>0.001</span></div></div></div><figcaption>방문 횟수와 마지막 방문 후 지난 날 수가 가장 큽니다. 1부의 분포차트에서 "오래 안 온 고객은 갱신하지 않는다"는 것을 눈으로 본 것과 맞아떨어집니다. 이 값은 "변수 하나의 값을 뒤섞었을 때 정확도가 얼마나 떨어지는가"로 계산한 것으로, AIDU가 쓰는 계산 방식과 다를 수 있습니다.</figcaption></figure>
+  <p>문항은 "예측에 영향을 주는 <b>상위 5개</b> 변수에 해당하는 것을 고르시오"처럼 묻습니다. 화면의 막대 그래프에서 긴 순서로 다섯 개를 세고, 보기 가운데 그 안에 든 것을 고릅니다. 이 그림에서라면 visit_count, last_visit_days, member_type, coupon_count, pay_method까지가 상위 5개입니다.</p>
+
+  <h3><span class="q">시뮬레이션</span>새 값을 넣어 예측해 본다</h3>
+  <div class="path"><b>AI모델 활용</b><i>›</i><b>저장한 모델 선택</b><i>›</i><b>시뮬레이션</b></div>
+  <p>모델을 만든 목적은 결국 처음 보는 한 건을 예측하는 것입니다. 시뮬레이션 화면에는 Input 변수마다 입력 칸이 있고, 문항이 준 값을 하나씩 넣은 뒤 실행하면 예측 결과가 나옵니다.</p>
+  <figure class="dia"><div class="dia-t">같은 사람, 값 몇 개만 다르게 넣었을 때 · 연습 데이터로 학습한 모델</div><div class="dia-b"><div class="pair"><div class="panel"><div class="pt">입력 ①</div><div class="mtw"><table class="mt"><tr><th class="">변수</th><th class="">입력값</th></tr><tr><td class="">member_type</td><td class="">골드</td></tr><tr><td class="">visit_count</td><td class="">9</td></tr><tr><td class="">coupon_count</td><td class="">3</td></tr><tr><td class="">last_visit_days</td><td class="">12</td></tr></table></div><div class="pt" style="margin-top:8px">예측 <b>Y</b> · Y일 확률 0.9926</div></div><div class="arr">네 값만 바꾸면</div><div class="panel"><div class="pt">입력 ②</div><div class="mtw"><table class="mt"><tr><th class="">변수</th><th class="">입력값</th></tr><tr><td class="">member_type</td><td class="">일반</td></tr><tr><td class="">visit_count</td><td class="">2</td></tr><tr><td class="">coupon_count</td><td class="">0</td></tr><tr><td class="">last_visit_days</td><td class="">75</td></tr></table></div><div class="pt" style="margin-top:8px">예측 <b>N</b> · N일 확률 0.9992</div></div></div></div><figcaption>나머지 값(30대, 여성, 카드 결제, 총 구매금액 62,000원 등)은 둘 다 같습니다. 영향도가 큰 변수 네 개를 바꾸자 예측이 뒤집혔습니다. 결과 화면에는 예측값(predictions)과 함께 보기마다의 확률(probabilities)이 나옵니다. 확률이 가장 큰 보기가 예측값입니다.</figcaption></figure>
+  <div class="note"><div class="ic">!</div><p><b>입력값을 한 칸씩 대조합니다.</b> 변수가 열 개쯤 되므로 한 칸만 잘못 넣어도 결과가 달라질 수 있습니다. 문항에 적힌 순서와 화면의 순서가 다를 수 있으니 이름을 보고 넣습니다. 범주형 변수는 목록에서 고르고, 채운 변수(이름에 표시가 붙은 것)에 값을 넣습니다.</p></div>
+
+  <h3><span class="q">성능 향상</span>성적이 아쉬울 때 손댈 수 있는 것</h3>
+  <figure class="dia"><div class="dia-t">성능을 올리는 다섯 가지 길</div><div class="dia-b"><div class="cards"><div class="card"><span class="k">재료</span><b>데이터를 더 모은다</b><p>예시가 많을수록 규칙을 잘 찾는다. 가장 근본적인 방법.</p></div><div class="card"><span class="k">손질</span><b>전처리를 다시 본다</b><p>빈칸을 다른 값으로 채워 보거나, 이상치를 정리하거나, 눈금을 맞춘다.</p></div><div class="card"><span class="k">선택</span><b>변수를 고른다</b><p>영향도가 거의 없는 변수, 한 값에 몰린 변수를 뺀다.</p></div><div class="card"><span class="k">조정</span><b>설정값을 바꾼다</b><p>나무의 깊이, 이웃의 수 K, Epochs, 레이어 크기, 학습률 등. 이런 값을 <b>하이퍼파라미터</b>라고 한다.</p></div><div class="card"><span class="k">교체</span><b>다른 모델을 써 본다</b><p>같은 데이터라도 모델마다 성적이 다르다.</p></div></div></div></figure>
+  <div class="plain"><b>모의고사에 빗대면</b><p>문제집 점수는 계속 오르는데 모의고사 점수가 제자리라면, 실력이 느는 것이 아니라 문제집의 답을 외우고 있는 것입니다. 모델도 학습 데이터만 지나치게 잘 맞히고 처음 보는 데이터는 못 맞히는 상태가 될 수 있고, 이를 <b>과적합</b>이라고 합니다. 드롭아웃, Early Stop, 교차 검증이 모두 이것을 막기 위한 장치입니다.</p></div>
+  <div class="summary"><h4>4부 핵심 요약</h4><ol>
+    <li><b>01</b><span>분류의 네 지표는 맞음과 틀림을 네 칸으로 나눈 표에서 나온다.</span></li>
+    <li><b>02</b><span>문항이 말한 기준의 열을 보고, 보기에 있는 모델만 견준다.</span></li>
+    <li><b>03</b><span>분류 지표와 R2는 클수록, MAE · MSE · RMSE는 작을수록 좋다.</span></li>
+    <li><b>04</b><span>변수 영향도는 막대가 긴 순서로 읽는다.</span></li>
+    <li><b>05</b><span>시뮬레이션은 입력값을 한 칸씩 대조한 뒤 실행한다.</span></li>
+  </ol></div>
+</section>
+
+<section class="part" id="fix">
+  <div class="part-head">
+    <span class="eyebrow">마무리</span>
+    <h2>자주 하는 실수와 헷갈리는 짝</h2>
+    <p class="sub">개념을 알고도 틀리는 문항은 대부분 화면 조작의 작은 실수에서 나옵니다.</p>
+  </div>
+
+  <h3><span class="q">실수 모음</span>시험장에서 흔히 놓치는 것</h3>
+  <div class="tbl"><table class=""><thead><tr><th>실수</th><th>생기는 일</th><th>막는 법</th></tr></thead><tbody>
+    <tr><td>데이터 범위를 늘리지 않고 조회</td><td>일부 행만으로 계산되어 수치가 다르다</td><td>분석과 시각화 화면마다 범위를 끝까지 늘리고 누른다</td></tr>
+    <tr><td>가공 데이터를 저장하지 않음</td><td>다음 메뉴에서 가공한 데이터를 고를 수 없다</td><td>적용을 누른 뒤 저장 버튼까지 누른다</td></tr>
+    <tr><td>원본 데이터로 학습</td><td>빈칸이 있는 채로 학습되어 수치가 다르다</td><td>작업 데이터 선택에서 저장한 파일 이름을 확인한다</td></tr>
+    <tr><td>바꾸기 전의 변수를 제외하지 않음</td><td>재료가 달라져 성능 수치가 다르다</td><td>문항의 "제외 컬럼" 조건을 한 줄씩 옮긴다</td></tr>
+    <tr><td>분류와 회귀를 잘못 고름</td><td>모델 목록과 지표가 엉뚱하게 나온다</td><td>종속변수의 값이 보기인지 숫자인지 다시 본다</td></tr>
+    <tr><td>기준과 다른 열을 읽음</td><td>다른 모델을 답하게 된다</td><td>문항의 기준(Precision, F1, MAE)에 밑줄을 긋는다</td></tr>
+    <tr><td>오차 지표에서 큰 값을 고름</td><td>가장 나쁜 모델을 답하게 된다</td><td>MAE, MSE, RMSE는 작을수록 좋다</td></tr>
+    <tr><td>모델을 저장하지 않음</td><td>변수 영향도와 시뮬레이션을 할 수 없다</td><td>학습 뒤 모델 저장을 누른다</td></tr>
+    <tr><td>자릿수와 단위를 틀림</td><td>값을 맞게 읽고도 오답</td><td>문항의 예시와 같은 모양으로 적는다. k는 천</td></tr>
+    <tr><td>화면의 값을 읽지 않고 직접 계산</td><td>도구가 보여 주는 값과 어긋날 수 있다</td><td>마우스를 올려 뜬 값을 그대로 적는다</td></tr>
+  </tbody></table></div>
+
+  <h3><span class="q">헷갈리는 짝</span>비슷해 보이지만 다른 것</h3>
+  <div class="tbl"><table class=""><thead><tr><th>이것과</th><th>저것</th><th>가르는 기준</th></tr></thead><tbody>
+    <tr><td>종속변수 (Output)</td><td>독립변수 (Input)</td><td>맞히려는 답 / 답을 맞히는 재료</td></tr>
+    <tr><td>분류</td><td>회귀</td><td>답이 보기 / 답이 숫자</td></tr>
+    <tr><td>수치형</td><td>범주형</td><td>크기를 잴 수 있다 / 보기 가운데 하나다</td></tr>
+    <tr><td>평균</td><td>중위수</td><td>전부 더해 나눈 값 / 한가운데 값. 튀는 값에는 중위수가 덜 흔들린다</td></tr>
+    <tr><td>Q1</td><td>Q3</td><td>아래에서 25% 지점 / 75% 지점. 상자의 아래 끝 / 위 끝</td></tr>
+    <tr><td>upper fence</td><td>max</td><td>이상치가 아닌 값의 상한선 / 이상치까지 포함한 가장 큰 값</td></tr>
+    <tr><td>박스차트</td><td>분포차트</td><td>사분위수와 이상치 / 구간별 건수</td></tr>
+    <tr><td>Precision</td><td>Recall</td><td>해당한다고 한 것 가운데 진짜 / 진짜 가운데 찾아낸 것</td></tr>
+    <tr><td>Epochs</td><td>Batch Size</td><td>전체를 몇 번 되풀이 / 한 번에 몇 행씩</td></tr>
+    <tr><td>Logistic Regression</td><td>Linear Regression</td><td>분류 / 회귀. 이름에 속지 않는다</td></tr>
+    <tr><td>변수 영향도</td><td>상관관계</td><td>모델이 답을 낼 때 기댄 정도 / 두 변수가 함께 움직이는 정도</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="part" id="terms">
+  <div class="part-head">
+    <span class="eyebrow">용어 정리</span>
+    <h2>한 번 더 짚는 핵심 용어</h2>
+    <p class="sub"></p>
+  </div>
+  <dl class="terms">
+    <div><dt>탐색적 데이터 분석 (EDA)</dt><dd>모델을 만들기 전에 데이터를 숫자와 그래프로 살펴보는 일.</dd></div>
+    <div><dt>종속변수 / 독립변수</dt><dd>맞히려는 답 / 답을 맞히는 데 쓰는 재료.</dd></div>
+    <div><dt>수치형 / 범주형</dt><dd>크기를 잴 수 있는 값 / 정해진 보기 가운데 하나인 값.</dd></div>
+    <div><dt>결측치</dt><dd>비어 있는 칸. 화면에는 missing으로 표시된다.</dd></div>
+    <div><dt>이상치</dt><dd>다른 값들과 동떨어진 값. 박스차트에서 점으로 찍힌다.</dd></div>
+    <div><dt>사분위수 · IQR</dt><dd>값을 줄 세워 네 등분한 지점의 값 · Q3에서 Q1을 뺀 폭.</dd></div>
+    <div><dt>상관계수</dt><dd>두 변수가 함께 움직이는 정도. -1에서 1 사이.</dd></div>
+    <div><dt>인코딩</dt><dd>글자로 된 값을 숫자로 바꾸는 일.</dd></div>
+    <div><dt>정규화 (스케일링)</dt><dd>변수마다 다른 눈금을 맞추는 일.</dd></div>
+    <div><dt>학습 / 평가 데이터</dt><dd>모델이 규칙을 찾을 때 보는 쪽 / 실력을 확인할 때 쓰는 쪽.</dd></div>
+    <div><dt>교차 검증</dt><dd>데이터를 여러 조각으로 나눠 번갈아 채점하고 평균을 내는 방법.</dd></div>
+    <div><dt>하이퍼파라미터</dt><dd>학습 전에 사람이 정해 주는 설정값. 나무의 깊이, Epochs 등.</dd></div>
+    <div><dt>과적합</dt><dd>학습 데이터만 잘 맞히고 처음 보는 데이터는 못 맞히는 상태.</dd></div>
+    <div><dt>변수 영향도</dt><dd>모델이 답을 낼 때 각 변수에 기댄 정도.</dd></div>
+    <div><dt>시뮬레이션</dt><dd>학습한 모델에 새 값을 넣어 예측해 보는 일.</dd></div>
+    <div><dt>노코딩</dt><dd>코드를 쓰지 않고 메뉴와 버튼으로 작업하는 방식.</dd></div>
+  </dl>
+</section>
+
+<section class="part" id="quiz">
+  <div class="part-head">
+    <span class="eyebrow">스스로 점검하기</span>
+    <h2>생각해 볼 문제</h2>
+    <p class="sub">먼저 스스로 답을 떠올려 본 뒤 펼쳐 보세요.</p>
+  </div>
+  <details><summary>[분석] 고객의 "다음 달 납부 예정 금액"을 예측하는 과제는 분류인가 회귀인가?</summary>
+    <div class="ans"><p>회귀입니다. 맞히려는 답이 금액, 곧 크기가 있는 숫자이기 때문입니다. "해지 여부"처럼 보기 가운데 하나를 맞힌다면 분류입니다.</p></div>
+  </details>
+  <details><summary>[분석] 어떤 변수의 평균이 48,478이고 중위수가 41,400이다. 무엇을 짐작할 수 있나?</summary>
+    <div class="ans"><p>아주 큰 값을 가진 소수가 있다는 것입니다. 평균은 튀는 값에 끌려가고 중위수는 그렇지 않으므로, 평균이 중위수보다 눈에 띄게 크면 위쪽에 이상치가 있다고 볼 수 있습니다.</p></div>
+  </details>
+  <details><summary>[분석] 박스차트에서 q1이 6, q3가 11인 상자의 upper fence로 18이 표시됐다. 계산한 기준선 18.5와 왜 다른가?</summary>
+    <div class="ans"><p>계산한 기준선은 11 + 1.5 × 5 = 18.5지만, 그림의 선은 그 기준선 안쪽에 있는 실제 데이터 가운데 가장 큰 값에 그어집니다. 값이 정수뿐이라 18.5인 데이터가 없고 18이 가장 큽니다. 문항에는 화면에 뜬 18을 적습니다.</p></div>
+  </details>
+  <details><summary>[분석] 히트맵에서 A 변수와 상관이 가장 큰 변수를 고를 때 값이 1.00인 칸은 왜 답이 아닌가?</summary>
+    <div class="ans"><p>그 칸은 A 변수가 자기 자신과 만나는 대각선 칸입니다. 자기 자신과의 상관은 언제나 1이므로 건너뛰고, 나머지 칸 가운데 가장 큰 값을 찾습니다.</p></div>
+  </details>
+  <details><summary>[전처리] 범주형 변수의 빈칸을 평균으로 채울 수 없는 이유는?</summary>
+    <div class="ans"><p>"30대", "골드" 같은 글자는 더하거나 나눌 수 없어 평균을 낼 수 없기 때문입니다. 가장 자주 나온 값인 최빈값으로 채웁니다.</p></div>
+  </details>
+  <details><summary>[전처리] 빈칸 420개를 최빈값으로 채웠더니 그 값의 비율이 29.48%에서 34.72%로 올랐다. 왜 오르나?</summary>
+    <div class="ans"><p>빈칸 420개가 모두 최빈값으로 바뀌어 그 값의 개수가 420 늘었기 때문입니다. 전체 행 수는 그대로라 비율이 420 ÷ 8,000 = 5.25%포인트 오릅니다.</p></div>
+  </details>
+  <details><summary>[모델링] 결측치를 채워 age_group_IM을 만들었다. 학습할 때 age_group은 어디에 두나?</summary>
+    <div class="ans"><p>제외 컬럼에 둡니다. 빈칸이 남아 있는 옛 변수이고, 같은 정보를 담은 새 변수가 이미 Input에 있기 때문입니다.</p></div>
+  </details>
+  <details><summary>[평가] Linear Regression의 MAE가 7,305, KNN이 9,283, Random Forest가 7,749다. MAE 기준으로 가장 좋은 모델은?</summary>
+    <div class="ans"><p>Linear Regression입니다. MAE는 평균적으로 빗나간 크기라서 작을수록 좋습니다.</p></div>
+  </details>
+  <details><summary>[평가] Accuracy가 가장 높은 모델과 Recall이 가장 높은 모델이 다를 수 있는가?</summary>
+    <div class="ans"><p>있습니다. 정확도는 전체에서 맞힌 비율이고 재현율은 진짜 해당하는 것 가운데 찾아낸 비율이라 서로 다른 것을 잽니다. 그래서 문항이 어떤 기준을 말했는지가 답을 정합니다.</p></div>
+  </details>
+  <details><summary>[평가] 시뮬레이션 결과에 Y의 확률 0.82, N의 확률 0.18이 나왔다. 예측값은?</summary>
+    <div class="ans"><p>Y입니다. 확률이 더 큰 쪽이 예측값입니다.</p></div>
+  </details>
+
+  <h3>시험 직전 체크리스트</h3>
+  <ul class="check">
+    <li>사전 환경점검에서 AIDU 화면을 미리 열어 봤다.</li>
+    <li>문제의 배경을 읽고 종속변수와 모델 종류(분류 / 회귀)를 먼저 정했다.</li>
+    <li>분석과 시각화 화면마다 데이터 범위를 끝까지 늘렸다.</li>
+    <li>그래프의 값은 마우스를 올려 뜬 숫자로 읽었다.</li>
+    <li>데이터를 가공한 뒤 저장했고, 학습 화면에서 그 파일을 골랐다.</li>
+    <li>Output, Input, 제외 컬럼을 문항의 조건과 한 줄씩 대조했다.</li>
+    <li>문항이 말한 기준의 열을 봤고, 오차 지표는 작은 쪽을 골랐다.</li>
+    <li>학습한 모델을 저장했다.</li>
+    <li>답의 자릿수와 단위가 문항의 예시와 같다.</li>
+  </ul>
+</section>
+
+<footer>출처: AICE 공식 홈페이지의 Basic 등급 안내(출제 범위와 배점, 15문항 · 60분 · 80점 이상 합격), AIDU 소개와 권장 사양, 샘플 문항 안내, 그리고 공식 샘플 문항 해설지(Basic 회귀, Basic 분류 #1)에서 문항의 유형과 AIDU의 메뉴 이름을 확인했습니다(aice.study, 2026년 12월 확인). 샘플 문항과 그 데이터는 KT의 자산이므로 옮겨 싣지 않았고, 설명과 예제는 새로 썼습니다. 모든 수치는 연습용으로 만든 가상 데이터 bookclub_members.csv(8,000행)를 pandas와 scikit-learn으로 계산한 값이며, AIDU를 직접 실행해 얻은 값이 아닙니다. 모델의 성능 수치와 변수 영향도는 AIDU에서 돌리면 다르게 나올 수 있습니다. 문항 수, 배점, 메뉴 이름은 바뀔 수 있으니 접수 전에 공식 홈페이지에서 다시 확인하세요. "연습용 예시 값", "설명을 위한 예시"라고 적은 숫자는 지어낸 값입니다.</footer>
+</div>
+<nav class="side right" id="navR" aria-label="빠른 이동"></nav>
+</div>
+<button class="mapbtn" id="mapbtn" type="button" aria-controls="navL" aria-expanded="false">지도</button>
+<script>
+(function(){
+  var shell=document.getElementById('shell'),L=document.getElementById('navL'),R=document.getElementById('navR'),btn=document.getElementById('mapbtn');
+  var wrap=shell.querySelector('.wrap'),heads=[],n=0,reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function link(target,label,cls){
+    if(!target.id)target.id='s'+(++n);
+    var a=el('a',cls||'',label);a.href='#'+target.id;
+    a.addEventListener('click',function(ev){ev.preventDefault();close();target.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});});
+    return a;
+  }
+  function label(h){var q=h.querySelector('.q');if(!q)return h.textContent.trim();var t=q.textContent.trim();
+    return t.indexOf('·')>-1?t:(t+' · '+h.textContent.replace(q.textContent,'').trim());}
+  // left: the whole map
+  var cb=el('button','close','닫기');cb.type='button';cb.addEventListener('click',close);L.appendChild(cb);
+  L.appendChild(el('h5','', '전체 지도'));
+  var top=wrap.querySelector('header');L.appendChild(link(top,'<small>처음</small>교안 소개','g'));
+  var nums={},numOf=[];
+  wrap.querySelectorAll('section.part').forEach(function(sec){
+    var h2=sec.querySelector('h2'),eb=sec.querySelector('.eyebrow');
+    var g=link(sec,'<small>'+(eb?eb.textContent.split('·')[0].trim():'')+'</small>'+h2.textContent.trim(),'g');L.appendChild(g);
+    heads.push({node:sec,a:g,group:true});
+    sec.querySelectorAll('h3').forEach(function(h){
+      var a=link(h,label(h));L.appendChild(a);
+      var q=h.querySelector('.q'),m=q&&q.textContent.match(/^문항 (\d+)(?:~(\d+))? ·/),rng=null;
+      if(m){var a0=+m[1],b0=+(m[2]||m[1]);rng=[a0,b0];for(var k=a0;k<=b0;k++){if(!nums[k]||(nums[k].start!==k&&a0===k))nums[k]={h:h,start:a0};}}
+      heads.push({node:h,a:a,rng:rng});
+    });
+  });
+  // right: quick jump
+  function board(parent){
+    parent.appendChild(el('h5','', '영역으로 가기'));
+    [['map','시험 지도'],['p1','1부 · 탐색적 데이터 분석'],['p2','2부 · 데이터 전처리'],['p3','3부 · 인공지능 모델링'],['p4','4부 · 모델 성능평가']].forEach(function(p){var t=document.getElementById(p[0]);if(t)parent.appendChild(link(t,p[1]));});
+    parent.appendChild(el('h5','', '자주 찾는 자료'));
+    var picks=[['자주 나오는 문항의 모양','문항 유형 열 가지'],['AIDU · 코드 대신','AIDU 메뉴 지도'],['온라인 서점 멤버십','연습 데이터 설명'],['표 전체와 변수 하나하나','기초정보분석 읽기'],['사분위수와 이상치를 한 그림','박스차트 읽기'],['빈칸을 무엇으로','결측치 채우기'],['설정 칸 하나하나','머신러닝 설정 칸'],['작은 계산을 여러 겹','딥러닝 설정 칸'],['결과 표에서 가장 좋은','분류 지표 읽기'],['얼마나 빗나갔는가','회귀 지표 읽기'],['시험장에서 흔히 놓치는','실수 모음'],['비슷해 보이지만','헷갈리는 짝'],['시험 직전 체크리스트','시험 직전 체크리스트']];
+    picks.forEach(function(p){var h=[].find.call(wrap.querySelectorAll('h3'),function(x){return x.textContent.indexOf(p[0])>-1;});if(h)parent.appendChild(link(h,p[1]));});
+    [['terms','용어 정리'],['quiz','점검 문제']].forEach(function(p){var t=document.getElementById(p[0]);if(t)parent.appendChild(link(t,p[1]));});
+  }
+  board(R);
+  R.appendChild(el('h5','', '읽은 위치'));
+  var pt=el('div','prog-t','0%'),pb=el('div','prog','<i></i>');R.appendChild(pt);R.appendChild(pb);
+  R.appendChild(el('h5','', ''));R.appendChild(link(top,'맨 위로'));
+  var d=el('div','only-drawer');board(d);L.appendChild(d);
+  // drawer
+  function close(){shell.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+  btn.addEventListener('click',function(){var o=shell.classList.toggle('open');btn.setAttribute('aria-expanded',o?'true':'false');if(o)L.scrollTop=0;});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+  // scroll spy
+  var tick=false;
+  function spy(){
+    tick=false;var cur=null,grp=null;
+    for(var i=0;i<heads.length;i++){var t=heads[i].node.getBoundingClientRect().top;if(t<140){if(heads[i].group)grp=heads[i];else cur=heads[i];}else if(t>140&&!heads[i].group)break;}
+    if(cur&&grp&&!grp.node.contains(cur.node))cur=null;
+    heads.forEach(function(h){h.a.classList.toggle('on',h===cur||h===grp);});
+    document.querySelectorAll('.grid14 a').forEach(function(a){var k=+a.dataset.n;a.classList.toggle('on',!!(cur&&cur.rng&&k>=cur.rng[0]&&k<=cur.rng[1]));});
+    var on=cur||grp;
+    if(on&&L.scrollHeight>L.clientHeight&&!shell.classList.contains('open')){var r=on.a.offsetTop-L.clientHeight/2;if(Math.abs(L.scrollTop-r)>L.clientHeight/3)L.scrollTop=r;}
+    var max=document.documentElement.scrollHeight-innerHeight,p=max>0?Math.round(100*Math.min(1,Math.max(0,scrollY/max))):0;
+    pt.textContent=p+'%';pb.firstChild.style.width=p+'%';
+  }
+  addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(spy);}},{passive:true});
+  addEventListener('resize',spy);spy();
+})();
+</script>
+</body>
+</html>
